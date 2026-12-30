@@ -172,6 +172,7 @@
   .whatsnew .cards { grid-template-columns: repeat(3, 1fr); margin-top: 30px; }
   .whatsnew .card { background: color-mix(in srgb, var(--bg) 55%, var(--surface)); padding: 22px; }
   .whatsnew .card .tag { display: inline-block; margin-bottom: 12px; }
+  .whatsnew .card.wide { grid-column: 1 / -1; }
   .card { position: relative; }
   .card .tag.corner { position: absolute; top: 22px; right: 22px; }
 
@@ -356,6 +357,7 @@
         <p class="eyebrow" data-i18n="new.eyebrow">What's new</p>
         <h2 data-i18n="new.title">New in Battery Rings.</h2>
         <div class="cards">
+          <div class="card wide"><span class="tag" data-i18n="badge.new">New</span><h3 data-i18n="n7.t">Translucent widgets</h3><p data-i18n="n7.d">Your wallpaper shows through, like in Apple's own Batteries widget.</p></div>
           <div class="card"><span class="tag" data-i18n="badge.new">New</span><h3 data-i18n="n1.t">Logitech and Bluetooth LE accessories</h3><p data-i18n="n1.d">MX keyboards and mice now show their battery, next to your Apple devices.</p></div>
           <div class="card"><span class="tag" data-i18n="badge.new">New</span><h3 data-i18n="n2.t">Every battery in one widget</h3><p data-i18n="n2.d">Rings shrink to fit: up to eight in the medium widget and nine in the small one.</p></div>
           <div class="card"><span class="tag" data-i18n="badge.new">New</span><h3 data-i18n="n3.t">List widget</h3><p data-i18n="n3.d">A large widget with names, levels and each AirPod on its own. The case gets its own row.</p></div>
@@ -582,6 +584,7 @@ const ES = {
   'nav.new': 'Novedades', 'badge.new': 'Nuevo',
   'new.pill': 'Teclados y ratones Logitech, todas tus baterías en un widget y avisos de batería baja',
   'new.eyebrow': 'Novedades', 'new.title': 'Lo nuevo en Battery Rings.',
+  'n7.t': 'Widgets translúcidos', 'n7.d': 'Dejan ver tu fondo de pantalla, como el widget Baterías de Apple.',
   'n1.t': 'Logitech y accesorios Bluetooth LE', 'n1.d': 'Los teclados y ratones MX ya muestran su batería, junto a tus dispositivos Apple.',
   'n2.t': 'Todas tus baterías en un widget', 'n2.d': 'Los anillos se achican para que quepan: hasta ocho en el widget mediano y nueve en el pequeño.',
   'n3.t': 'Widget de lista', 'n3.d': 'Un widget grande con nombres, niveles y cada AirPod por separado. El estuche tiene su propia fila.',
