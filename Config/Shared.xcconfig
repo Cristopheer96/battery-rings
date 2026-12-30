@@ -1,0 +1,10 @@
+// Ajustes comunes de la app y los widgets
+
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+
+// Grupo donde la app deja las lecturas para los widgets; debe empezar con el equipo que firma
+APP_GROUP = $(DEVELOPMENT_TEAM).batteryrings
+
+// Tu equipo de firma va aquí, en un archivo que no se sube al repositorio
+#include? "Local.xcconfig"
