@@ -1,6 +1,7 @@
 import AppIntents
 import SwiftUI
 import WidgetKit
+import WidgetKitSPI
 
 struct DevicesEntry: TimelineEntry {
     let date = Date()
@@ -71,8 +72,9 @@ struct DevicesWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "devices", provider: DevicesProvider()) { entry in
             DevicesWidgetView(entry: entry)
-                .containerBackground(.background, for: .widget)
+                .containerBackground(.clear, for: .widget)
         }
+        .backgroundStyle(.blur)
         .configurationDisplayName("Devices")
         .description("Battery level of all your devices, as rings or as a list.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
@@ -111,8 +113,9 @@ struct ChosenDevicesWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: "chosen", intent: SelectDevicesIntent.self, provider: ChosenDevicesProvider()) { entry in
             DevicesWidgetView(entry: entry)
-                .containerBackground(.background, for: .widget)
+                .containerBackground(.clear, for: .widget)
         }
+        .backgroundStyle(.blur)
         .configurationDisplayName("Chosen devices")
         .description("Only the devices you choose, in your order. Edit the widget to pick them.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
@@ -169,8 +172,9 @@ struct DeviceWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: "device", intent: SelectDeviceIntent.self, provider: DeviceProvider()) { entry in
             SingleDevice(device: entry.single)
-                .containerBackground(.background, for: .widget)
+                .containerBackground(.clear, for: .widget)
         }
+        .backgroundStyle(.blur)
         .configurationDisplayName("One device")
         .description("Battery level of one device, in large type.")
         .supportedFamilies([.systemSmall])

@@ -6,5 +6,8 @@ CURRENT_PROJECT_VERSION = 1
 // Grupo donde la app deja las lecturas para los widgets; debe empezar con el equipo que firma
 APP_GROUP = $(DEVELOPMENT_TEAM).batteryrings
 
+// Módulo con la opción interna de WidgetKit para el fondo translúcido
+SWIFT_INCLUDE_PATHS = $(SRCROOT)/Config/SPI
+
 // Tu equipo de firma va aquí, en un archivo que no se sube al repositorio
 #include? "Local.xcconfig"
