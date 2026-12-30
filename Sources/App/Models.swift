@@ -25,6 +25,11 @@ enum DeviceKind {
         }
     }
 
+    // El estuche de carga sale en el widget como un dispositivo más
+    var caseSymbol: String {
+        self == .airpodsPro ? "airpodspro.chargingcase.wireless.fill" : "airpods.gen3.chargingcase.wireless.fill"
+    }
+
     // Orden en la lista
     var rank: Int {
         switch self {
@@ -59,14 +64,26 @@ struct Device: Identifiable, Equatable {
 }
 
 extension Device {
-    // Un solo nivel para el widget: en AirPods, el auricular más bajo
-    var snapshot: SnapshotDevice? {
-        let pods = [left, right].compactMap { $0 }
-        guard let level = main ?? pods.min(by: { $0.percent < $1.percent }) ?? caseLevel else { return nil }
-        let parts = [("L", left), ("R", right), ("Case", caseLevel)].compactMap { label, part in
-            part.map { "\(String(localized: String.LocalizationValue(label))) \($0.percent)%" }
+    // En AirPods, el auricular más bajo
+    private var wornLevel: Level? { main ?? [left, right].compactMap { $0 }.min { $0.percent < $1.percent } }
+
+    // Un solo nivel por dispositivo, para los avisos
+    var summary: Level? { wornLevel ?? caseLevel }
+
+    // Lo que ve el widget: el dispositivo y, si se conoce su nivel, el estuche aparte
+    var snapshots: [SnapshotDevice] {
+        var result: [SnapshotDevice] = []
+        if let level = wornLevel {
+            let parts = [("L", left), ("R", right)].compactMap { label, part in
+                part.map { "\(String(localized: String.LocalizationValue(label))) \($0.percent)%" }
+            }
+            result.append(SnapshotDevice(id: id, name: name, symbol: kind.symbol, percent: level.percent, charging: level.charging,
+                                         detail: parts.count > 1 ? parts.joined(separator: " · ") : nil))
         }
-        return SnapshotDevice(id: id, name: name, symbol: kind.symbol, percent: level.percent, charging: level.charging,
-                              detail: parts.count > 1 ? parts.joined(separator: " · ") : nil)
+        if let caseLevel {
+            result.append(SnapshotDevice(id: id + "-case", name: String(localized: "\(name) Case"), symbol: kind.caseSymbol,
+                                         percent: caseLevel.percent, charging: caseLevel.charging))
+        }
+        return result
     }
 }

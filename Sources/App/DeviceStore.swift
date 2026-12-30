@@ -138,7 +138,7 @@ final class DeviceStore {
         if Date().timeIntervalSince(started) > 15 { alerts.check(devices) }
 
         // El Mac va primero; el resto del orden lo puede cambiar cada widget
-        let snapshot = devices.compactMap(\.snapshot)
+        let snapshot = devices.flatMap(\.snapshots)
         if SharedSnapshot.save(snapshot) {
             log.info("widget=\(snapshot.map { "\($0.name) \($0.percent)%\($0.charging ? " cargando" : "")" }.joined(separator: " | "), privacy: .public)")
             WidgetCenter.shared.reloadAllTimelines()

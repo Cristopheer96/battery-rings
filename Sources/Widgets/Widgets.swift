@@ -26,7 +26,7 @@ struct DevicesEntry: TimelineEntry {
 
     static let sample = DevicesEntry(devices: [
         SnapshotDevice(id: "1", name: "iPhone", symbol: "iphone", percent: 80, charging: false),
-        SnapshotDevice(id: "2", name: "AirPods", symbol: "airpodspro", percent: 55, charging: false, detail: "L 55% · R 60% · Case 90%"),
+        SnapshotDevice(id: "2", name: "AirPods", symbol: "airpodspro", percent: 55, charging: false, detail: "L 55% · R 60%"),
         SnapshotDevice(id: "3", name: String(localized: "Keyboard"), symbol: "keyboard", percent: 100, charging: true),
         SnapshotDevice(id: "4", name: "Mac", symbol: "laptopcomputer", percent: 18, charging: false),
         SnapshotDevice(id: "5", name: "AirPods Max", symbol: "airpodsmax", percent: 64, charging: false),

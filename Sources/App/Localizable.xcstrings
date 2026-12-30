@@ -1,6 +1,16 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ Case": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estuche de %@"
+          }
+        }
+      }
+    },
     "%@ is at %lld%%.": {
       "localizations": {
         "es": {

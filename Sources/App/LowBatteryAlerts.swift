@@ -37,7 +37,7 @@ final class LowBatteryAlerts: NSObject, UNUserNotificationCenterDelegate {
 
         // El Mac queda fuera: macOS ya avisa de su propia batería
         for device in devices where device.kind != .mac {
-            guard let level = device.snapshot else { continue }
+            guard let level = device.summary else { continue }
             if level.charging || level.percent > threshold {
                 alerted.remove(device.id)
             } else if alerted.insert(device.id).inserted {

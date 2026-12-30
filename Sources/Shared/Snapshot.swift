@@ -7,7 +7,7 @@ struct SnapshotDevice: Codable, Identifiable, Hashable {
     var symbol: String
     var percent: Int
     var charging: Bool
-    // Solo AirPods: cada auricular y el estuche
+    // Solo AirPods: nivel de cada auricular
     var detail: String?
 }
 

@@ -19,9 +19,9 @@ Battery levels of your **iPhone, iPad, AirPods, keyboard, mouse and Mac** as des
   - medium: a ring with its percentage per device, up to eight;
   - small: rings in a grid, up to nine;
   - small: one device of your choice, in large type;
-  - large: a list of up to eight devices, with left, right and case levels for AirPods.
+  - large: a list of up to eight devices, with left and right levels for AirPods.
 
-  Rings shrink so every device fits. A second widget, “Chosen devices”, shows only the ones you pick, in your order.
+  Rings shrink so every device fits, and the AirPods case shows as its own device. A second widget, “Chosen devices”, shows only the ones you pick, in your order.
 - **Menu bar panel** listing every device, with left, right and case levels for AirPods.
 - **Low battery alerts**: a notification when a device drops to the level you choose (5% to 25%), set from the bell in the panel.
 - Rings turn red at 20% or below and show a bolt while charging.

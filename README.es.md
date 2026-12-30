@@ -19,9 +19,9 @@ La batería de tu **iPhone, iPad, AirPods, teclado, ratón y Mac** en widgets de
   - mediano: un anillo con su porcentaje por dispositivo, hasta ocho;
   - pequeño: anillos en cuadrícula, hasta nueve;
   - pequeño: un dispositivo a tu elección, en grande;
-  - grande: una lista de hasta ocho dispositivos, con izquierdo, derecho y estuche de los AirPods.
+  - grande: una lista de hasta ocho dispositivos, con izquierdo y derecho de los AirPods.
 
-  Los anillos se achican para que quepan todos. Un segundo widget, «Dispositivos elegidos», muestra solo los que elijas, en tu orden.
+  Los anillos se achican para que quepan todos, y el estuche de los AirPods sale como un dispositivo más. Un segundo widget, «Dispositivos elegidos», muestra solo los que elijas, en tu orden.
 - **Panel en la barra de menú** con todos los dispositivos, incluidos izquierdo, derecho y estuche de los AirPods.
 - **Avisos de batería baja**: una notificación cuando un dispositivo baja al nivel que elijas (del 5 % al 25 %), desde la campana del panel.
 - Los anillos se ponen rojos con 20 % o menos y muestran un rayo mientras cargan.

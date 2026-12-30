@@ -358,7 +358,7 @@
         <div class="cards">
           <div class="card"><span class="tag" data-i18n="badge.new">New</span><h3 data-i18n="n1.t">Logitech and Bluetooth LE accessories</h3><p data-i18n="n1.d">MX keyboards and mice now show their battery, next to your Apple devices.</p></div>
           <div class="card"><span class="tag" data-i18n="badge.new">New</span><h3 data-i18n="n2.t">Every battery in one widget</h3><p data-i18n="n2.d">Rings shrink to fit: up to eight in the medium widget and nine in the small one.</p></div>
-          <div class="card"><span class="tag" data-i18n="badge.new">New</span><h3 data-i18n="n3.t">List widget</h3><p data-i18n="n3.d">A large widget with names, levels, and each AirPod with its case.</p></div>
+          <div class="card"><span class="tag" data-i18n="badge.new">New</span><h3 data-i18n="n3.t">List widget</h3><p data-i18n="n3.d">A large widget with names, levels and each AirPod on its own. The case gets its own row.</p></div>
           <div class="card"><span class="tag" data-i18n="badge.new">New</span><h3 data-i18n="n4.t">Your pick, your order</h3><p data-i18n="n4.d">The Chosen devices widget shows only the devices you select.</p></div>
           <div class="card"><span class="tag" data-i18n="badge.new">New</span><h3 data-i18n="n5.t">Low battery alerts</h3><p data-i18n="n5.d">A notification before a device runs out, at the level you set.</p></div>
           <div class="card"><span class="tag" data-i18n="badge.new">New</span><h3 data-i18n="n6.t">Opens at login</h3><p data-i18n="n6.d">Widgets stay current without you opening the app.</p></div>
@@ -388,7 +388,7 @@
     <div class="wrap">
       <p class="eyebrow" data-i18n="w.eyebrow">Widgets</p>
       <h2 data-i18n="w.title">Pick the layout that fits your desktop.</h2>
-      <p class="sub" data-i18n="w.sub">Rings shrink so every device fits, turn red at 20% or below and show a bolt while charging. A second widget shows only the devices you choose, in your order.</p>
+      <p class="sub" data-i18n="w.sub">Rings shrink so every device fits, turn red at 20% or below and show a bolt while charging. The AirPods case gets its own ring. A second widget shows only the devices you choose, in your order.</p>
       <div class="layouts">
         <div class="lay-col">
           <figure>
@@ -419,8 +419,8 @@
         <figure>
           <div class="widget w-large">
             <div class="lrow"><span class="lico" data-icon="phone"></span><span class="lname">iPhone</span><span class="lvl"><svg class="zap" viewBox="0 0 9 11"><path d="M5.4 0 .6 6.1h3L2.9 11l5.5-6.6h-3z"/></svg>96%<span class="cellbar"><i class="g" style="width:96%"></i></span></span></div>
-            <div class="lrow"><span class="lico" data-icon="buds"></span><span class="lname">AirPods Pro<small data-i18n="w.detail">L 55% · R 60% · Case 90%</small></span><span class="lvl">55%<span class="cellbar"><i class="g" style="width:55%"></i></span></span></div>
-            <div class="lrow"><span class="lico" data-icon="headphones"></span><span class="lname">AirPods Max</span><span class="lvl">88%<span class="cellbar"><i class="g" style="width:88%"></i></span></span></div>
+            <div class="lrow"><span class="lico" data-icon="buds"></span><span class="lname">AirPods Pro<small data-i18n="w.detail">L 55% · R 60%</small></span><span class="lvl">55%<span class="cellbar"><i class="g" style="width:55%"></i></span></span></div>
+            <div class="lrow"><span class="lico" data-icon="case"></span><span class="lname" data-i18n="w.case">AirPods Pro Case</span><span class="lvl">90%<span class="cellbar"><i class="g" style="width:90%"></i></span></span></div>
             <div class="lrow"><span class="lico" data-icon="keyboard"></span><span class="lname">MX Keys Mini</span><span class="lvl">12%<span class="cellbar"><i class="r" style="width:12%"></i></span></span></div>
             <div class="lrow"><span class="lico" data-icon="mouse"></span><span class="lname">MX Master 4</span><span class="lvl">75%<span class="cellbar"><i class="g" style="width:75%"></i></span></span></div>
             <div class="lrow"><span class="lico" data-icon="laptop"></span><span class="lname">MacBook Pro</span><span class="lvl">73%<span class="cellbar"><i class="g" style="width:73%"></i></span></span></div>
@@ -528,6 +528,7 @@ const ICONS = {
   buds: '<path d="M10.3 7.8a3.3 3.3 0 1 0-3.3 3.3h.9V18a1.2 1.2 0 0 0 2.4 0z"/><path d="M13.7 7.8a3.3 3.3 0 1 1 3.3 3.3h-.9V18a1.2 1.2 0 0 1-2.4 0z"/>',
   headphones: '<path d="M5.1 13.4V12a6.9 6.9 0 0 1 13.8 0v1.4"/><rect x="3.2" y="13" width="4.1" height="7.2" rx="2"/><rect x="16.7" y="13" width="4.1" height="7.2" rx="2"/>',
   laptop: '<rect x="4.6" y="5" width="14.8" height="10.4" rx="1.7"/><path d="M2.6 18.6h18.8"/>',
+  case: '<rect x="3.5" y="5.5" width="17" height="13" rx="4.6"/><path d="M3.5 10.6h17M12 13.4h.01"/>',
   mouse: '<rect x="7.2" y="2.8" width="9.6" height="18.4" rx="4.8"/><path d="M12 6.4v3.4"/>',
   keyboard: '<rect x="2.6" y="6.6" width="18.8" height="10.8" rx="2.3"/><path d="M6.2 10.3h.01M9.1 10.3h.01M12 10.3h.01M14.9 10.3h.01M17.8 10.3h.01M8 13.9h8"/>'
 };
@@ -583,7 +584,7 @@ const ES = {
   'new.eyebrow': 'Novedades', 'new.title': 'Lo nuevo en Battery Rings.',
   'n1.t': 'Logitech y accesorios Bluetooth LE', 'n1.d': 'Los teclados y ratones MX ya muestran su batería, junto a tus dispositivos Apple.',
   'n2.t': 'Todas tus baterías en un widget', 'n2.d': 'Los anillos se achican para que quepan: hasta ocho en el widget mediano y nueve en el pequeño.',
-  'n3.t': 'Widget de lista', 'n3.d': 'Un widget grande con nombres, niveles y cada AirPod con su estuche.',
+  'n3.t': 'Widget de lista', 'n3.d': 'Un widget grande con nombres, niveles y cada AirPod por separado. El estuche tiene su propia fila.',
   'n4.t': 'Tú eliges cuáles y en qué orden', 'n4.d': 'El widget «Dispositivos elegidos» muestra solo los que selecciones.',
   'n5.t': 'Avisos de batería baja', 'n5.d': 'Una notificación antes de que un dispositivo se apague, al nivel que elijas.',
   'n6.t': 'Se abre al iniciar sesión', 'n6.d': 'Los widgets se mantienen al día sin que abras la app.',
@@ -604,9 +605,9 @@ const ES = {
   'f7.t': 'Privada por diseño', 'f7.d': 'Sin cuenta, sin analíticas y sin servidores. Las lecturas no salen de tu Mac.',
   'f8.t': 'Código abierto', 'f8.d': 'Licencia MIT. Lee el código, cámbialo y hazlo tuyo.',
   'w.eyebrow': 'Widgets', 'w.title': 'Elige el diseño que va con tu escritorio.',
-  'w.sub': 'Los anillos se achican para que quepan todos, se ponen rojos con 20 % o menos y muestran un rayo al cargar. Un segundo widget muestra solo los dispositivos que elijas, en tu orden.',
+  'w.sub': 'Los anillos se achican para que quepan todos, se ponen rojos con 20 % o menos y muestran un rayo al cargar. El estuche de los AirPods tiene su propio anillo. Un segundo widget muestra solo los dispositivos que elijas, en tu orden.',
   'w.c1': 'Mediano: hasta ocho anillos', 'w.c2': 'Pequeño: un dispositivo', 'w.c3': 'Pequeño: hasta nueve anillos',
-  'w.c4': 'Grande: una lista de hasta ocho dispositivos', 'w.detail': 'I 55% · D 60% · Estuche 90%',
+  'w.c4': 'Grande: una lista de hasta ocho dispositivos', 'w.detail': 'I 55% · D 60%', 'w.case': 'Estuche de AirPods Pro',
   'a.eyebrow': 'Avisos', 'a.title': 'Te avisa antes de que se apague.',
   'a.sub': 'Battery Rings te notifica una vez cuando un dispositivo llega a tu umbral y no molesta mientras carga. Tu Mac queda fuera: macOS ya te avisa de él.',
   'a.n.title': 'Batería baja', 'a.n.body': 'AirPods Max está al', 'a.n.now': 'ahora', 'a.group': 'Nivel del aviso',
