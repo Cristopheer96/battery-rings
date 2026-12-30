@@ -86,7 +86,8 @@ final class DeviceStore {
 
         var device = Device(id: owner.id, name: owner.name, kind: owner.kind)
         if owner.kind == .airpodsMax {
-            device.main = reading.left ?? reading.right
+            // Un solo nivel: llega en una mitad del byte y la otra viene en 0
+            device.main = [reading.left, reading.right].compactMap { $0 }.max { $0.percent < $1.percent }
         } else {
             device.left = reading.left
             device.right = reading.right
