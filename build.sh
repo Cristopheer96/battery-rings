@@ -11,8 +11,9 @@ fi
 # Si sigue abierta, `open` no arrancaría la versión nueva
 pkill -x "Battery Rings" || true
 
+# Número de compilación nuevo cada vez: con el mismo, macOS no recarga la galería de widgets ni el icono
 xcodebuild -project BatteryRings.xcodeproj -target BatteryRings -configuration Release \
-  CONFIGURATION_BUILD_DIR="$PWD/build" -quiet
+  CONFIGURATION_BUILD_DIR="$PWD/build" CURRENT_PROJECT_VERSION="$(date +%y%m%d.%H%M)" -quiet
 
 # macOS deja viva la extensión anterior y los widgets seguirían con el código viejo
 pkill -x BatteryRingsWidgets || true
