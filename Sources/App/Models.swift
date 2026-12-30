@@ -63,6 +63,10 @@ extension Device {
     var snapshot: SnapshotDevice? {
         let pods = [left, right].compactMap { $0 }
         guard let level = main ?? pods.min(by: { $0.percent < $1.percent }) ?? caseLevel else { return nil }
-        return SnapshotDevice(id: id, name: name, symbol: kind.symbol, percent: level.percent, charging: level.charging)
+        let parts = [("L", left), ("R", right), ("Case", caseLevel)].compactMap { label, part in
+            part.map { "\(String(localized: String.LocalizationValue(label))) \($0.percent)%" }
+        }
+        return SnapshotDevice(id: id, name: name, symbol: kind.symbol, percent: level.percent, charging: level.charging,
+                              detail: parts.count > 1 ? parts.joined(separator: " · ") : nil)
     }
 }

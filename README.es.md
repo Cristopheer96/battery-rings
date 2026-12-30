@@ -4,9 +4,9 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-La batería de tu **iPhone, iPad, AirPods y Mac** en widgets de escritorio y en un panel de la barra de menú de macOS.
+La batería de tu **iPhone, iPad, AirPods, teclado, ratón y Mac** en widgets de escritorio y en un panel de la barra de menú de macOS.
 
-[Read in English](README.md)
+[Sitio web](https://cristopheer96.github.io/battery-rings/) · [Read in English](README.md)
 
 <p align="center">
   <img src="docs/widgets-light.png" width="380" alt="Widgets en modo claro">
@@ -16,10 +16,14 @@ La batería de tu **iPhone, iPad, AirPods y Mac** en widgets de escritorio y en 
 ## Qué hace
 
 - **Widgets de escritorio**, también disponibles en el Centro de notificaciones:
-  - mediano: cuatro anillos con su porcentaje;
-  - pequeño: cuatro anillos en cuadrícula;
-  - pequeño: un dispositivo a tu elección, en grande.
+  - mediano: un anillo con su porcentaje por dispositivo, hasta ocho;
+  - pequeño: anillos en cuadrícula, hasta nueve;
+  - pequeño: un dispositivo a tu elección, en grande;
+  - grande: una lista de hasta ocho dispositivos, con izquierdo, derecho y estuche de los AirPods.
+
+  Los anillos se achican para que quepan todos. Un segundo widget, «Dispositivos elegidos», muestra solo los que elijas, en tu orden.
 - **Panel en la barra de menú** con todos los dispositivos, incluidos izquierdo, derecho y estuche de los AirPods.
+- **Avisos de batería baja**: una notificación cuando un dispositivo baja al nivel que elijas (del 5 % al 25 %), desde la campana del panel.
 - Los anillos se ponen rojos con 20 % o menos y muestran un rayo mientras cargan.
 - En inglés y español, según el idioma del sistema.
 
@@ -31,13 +35,14 @@ La batería de tu **iPhone, iPad, AirPods y Mac** en widgets de escritorio y en 
 |---|---|---|
 | Mac | Fuentes de energía de IOKit (API pública) | |
 | iPhone, iPad | `MobileDevice.framework` (privado) | Por USB o Wi‑Fi. El dispositivo debe confiar en este Mac; para Wi‑Fi, activa «Mostrar este iPhone al estar conectado a Wi‑Fi» en el Finder. |
-| AirPods conectados al Mac | Propiedades privadas de batería de `IOBluetoothDevice` | Valores exactos. |
+| AirPods conectados al Mac | Propiedades privadas de batería de `IOBluetoothDevice` | Valores exactos. Si están cargando sale de sus anuncios Bluetooth LE. |
 | AirPods cerca, sin conectar | Anuncios de proximidad Bluetooth LE de Apple | En pasos de 10 %, solo con el estuche abierto o los AirPods en uso. Solo se muestran modelos enlazados con este Mac. |
 | Magic Keyboard, Mouse, Trackpad | IORegistry (`BatteryPercent`) | Solo mientras están conectados. |
+| Teclados y ratones Bluetooth LE de otras marcas (Logitech MX, por ejemplo) | El servicio GATT estándar de batería, leído con Core Bluetooth | Solo mientras están conectados al Mac. |
 
-Probado en macOS 27 con un iPhone por Wi‑Fi y unos AirPods Max. Las demás rutas están implementadas, pero con menos pruebas.
+Probado en macOS 27 con un iPhone por Wi‑Fi, AirPods, AirPods Max y un teclado y un ratón Logitech MX. Las demás rutas están implementadas, pero con menos pruebas.
 
-Sin soporte: Apple Watch y accesorios que no informan su batería a macOS (la mayoría de teclados y ratones de otras marcas).
+Sin soporte: Apple Watch y accesorios que no informan su batería ni a macOS ni por Bluetooth LE.
 
 ## Requisitos
 
@@ -60,7 +65,7 @@ Pon tu Team ID en `Config/Local.xcconfig` y luego:
 open "build/Battery Rings.app"
 ```
 
-Para agregar un widget, haz clic derecho en el escritorio, elige **Editar widgets** y busca «Battery Rings». Los widgets solo se actualizan mientras la app está abierta.
+Para agregar un widget, haz clic derecho en el escritorio, elige **Editar widgets** y busca «Battery Rings». Los widgets solo se actualizan mientras la app está abierta, por eso se abre al iniciar sesión; puedes apagarlo con **Abrir al iniciar sesión** en el panel.
 
 ## Limitaciones
 

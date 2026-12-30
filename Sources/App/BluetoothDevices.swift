@@ -80,12 +80,15 @@ enum BluetoothDevices {
         0x200A: .airpodsMax, 0x201F: .airpodsMax,
     ]
 
-    private static func kind(name: String, vendor: Int, product: Int, major: BluetoothDeviceClassMajor) -> DeviceKind {
+    static func kind(name: String, vendor: Int = 0, product: Int = 0, major: BluetoothDeviceClassMajor = 0) -> DeviceKind {
         if vendor == appleVendor, let kind = airPodsModels[product] { return kind }
         let lower = name.lowercased()
         if lower.contains("airpods max") { return .airpodsMax }
         if lower.contains("airpods pro") { return .airpodsPro }
         if lower.contains("airpods") { return .airpods }
+        if lower.contains("iphone") { return .iphone }
+        if lower.contains("ipad") { return .ipad }
+        if lower.contains("watch") { return .watch }
         if lower.contains("keyboard") || lower.contains("keys") { return .keyboard }
         if lower.contains("trackpad") { return .trackpad }
         if lower.contains("mouse") || lower.contains("mx master") { return .mouse }

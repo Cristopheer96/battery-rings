@@ -14,4 +14,7 @@ pkill -x "Battery Rings" || true
 xcodebuild -project BatteryRings.xcodeproj -target BatteryRings -configuration Release \
   CONFIGURATION_BUILD_DIR="$PWD/build" -quiet
 
+# macOS deja viva la extensión anterior y los widgets seguirían con el código viejo
+pkill -x BatteryRingsWidgets || true
+
 echo "build/Battery Rings.app"

@@ -1,6 +1,16 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Battery level of all your devices, as rings or as a list.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batería de todos tus dispositivos, en anillos o en lista."
+          }
+        }
+      }
+    },
     "Battery level of one device, in large type.": {
       "localizations": {
         "es": {
@@ -11,22 +21,32 @@
         }
       }
     },
-    "Battery level of up to four devices.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Batería de hasta cuatro dispositivos."
-          }
-        }
-      }
-    },
     "Choose device": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Elegir dispositivo"
+          }
+        }
+      }
+    },
+    "Choose devices": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir dispositivos"
+          }
+        }
+      }
+    },
+    "Chosen devices": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dispositivos elegidos"
           }
         }
       }
@@ -77,6 +97,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Un dispositivo"
+          }
+        }
+      }
+    },
+    "Only the devices you choose, in your order. Edit the widget to pick them.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo los dispositivos que elijas, en tu orden. Edita el widget para elegirlos."
           }
         }
       }

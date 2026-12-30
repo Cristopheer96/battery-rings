@@ -14,17 +14,23 @@ struct DevicesEntry: TimelineEntry {
     }
 
     // En la galería de widgets, si aún no hay lecturas, se enseña una muestra
-    static func current(preview: Bool, selected: String? = nil) -> DevicesEntry {
-        let devices = SharedSnapshot.load()
+    static func current(preview: Bool, selected: String? = nil, chosen: [DeviceEntity]? = nil) -> DevicesEntry {
+        var devices = SharedSnapshot.load()
         if devices.isEmpty && preview { return sample }
+        // Con dispositivos elegidos salen solo esos, en su orden; sin elegir, todos
+        if let chosen, !chosen.isEmpty {
+            devices = chosen.compactMap { entity in devices.first { $0.id == entity.id } }
+        }
         return DevicesEntry(devices: devices, selected: selected)
     }
 
     static let sample = DevicesEntry(devices: [
         SnapshotDevice(id: "1", name: "iPhone", symbol: "iphone", percent: 80, charging: false),
-        SnapshotDevice(id: "2", name: "AirPods", symbol: "airpodspro", percent: 55, charging: false),
+        SnapshotDevice(id: "2", name: "AirPods", symbol: "airpodspro", percent: 55, charging: false, detail: "L 55% · R 60% · Case 90%"),
         SnapshotDevice(id: "3", name: String(localized: "Keyboard"), symbol: "keyboard", percent: 100, charging: true),
         SnapshotDevice(id: "4", name: "Mac", symbol: "laptopcomputer", percent: 18, charging: false),
+        SnapshotDevice(id: "5", name: "AirPods Max", symbol: "airpodsmax", percent: 64, charging: false),
+        SnapshotDevice(id: "6", name: "iPad", symbol: "ipad", percent: 92, charging: false),
     ])
 }
 
@@ -33,7 +39,7 @@ private func backupTimeline(_ entry: DevicesEntry) -> Timeline<DevicesEntry> {
     Timeline(entries: [entry], policy: .after(.now + 15 * 60))
 }
 
-// MARK: - Varios dispositivos
+// MARK: - Todos los dispositivos
 
 struct DevicesProvider: TimelineProvider {
     func placeholder(in context: Context) -> DevicesEntry { .sample }
@@ -52,14 +58,15 @@ struct DevicesWidgetView: View {
     let entry: DevicesEntry
 
     var body: some View {
-        if family == .systemSmall {
-            RingsGrid(devices: entry.devices)
-        } else {
-            RingsRow(devices: entry.devices)
+        switch family {
+        case .systemSmall: RingsGrid(devices: entry.devices)
+        case .systemLarge: DevicesList(devices: entry.devices)
+        default: RingsRow(devices: entry.devices)
         }
     }
 }
 
+// Se queda sin configuración: un widget ya colocado deja de recargar si su tipo pasa a pedir intent
 struct DevicesWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "devices", provider: DevicesProvider()) { entry in
@@ -67,12 +74,53 @@ struct DevicesWidget: Widget {
                 .containerBackground(.background, for: .widget)
         }
         .configurationDisplayName("Devices")
-        .description("Battery level of up to four devices.")
-        .supportedFamilies([.systemSmall, .systemMedium])
+        .description("Battery level of all your devices, as rings or as a list.")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        // Cada diseño pone su propio margen: los anillos necesitan llegar más cerca del borde
+        .contentMarginsDisabled()
     }
 }
 
-// MARK: - Un dispositivo, a elegir
+// MARK: - Dispositivos elegidos
+
+struct SelectDevicesIntent: WidgetConfigurationIntent {
+    static let title: LocalizedStringResource = "Choose devices"
+
+    // Vacío = todos; el tope es lo que cabe en cada tamaño
+    @Parameter(title: "Devices", size: [
+        .systemSmall: IntentCollectionSize(min: 0, max: 9),
+        .systemMedium: IntentCollectionSize(min: 0, max: 8),
+        .systemLarge: IntentCollectionSize(min: 0, max: 8),
+    ])
+    var devices: [DeviceEntity]?
+}
+
+struct ChosenDevicesProvider: AppIntentTimelineProvider {
+    func placeholder(in context: Context) -> DevicesEntry { .sample }
+
+    func snapshot(for configuration: SelectDevicesIntent, in context: Context) async -> DevicesEntry {
+        .current(preview: context.isPreview, chosen: configuration.devices)
+    }
+
+    func timeline(for configuration: SelectDevicesIntent, in context: Context) async -> Timeline<DevicesEntry> {
+        backupTimeline(.current(preview: false, chosen: configuration.devices))
+    }
+}
+
+struct ChosenDevicesWidget: Widget {
+    var body: some WidgetConfiguration {
+        AppIntentConfiguration(kind: "chosen", intent: SelectDevicesIntent.self, provider: ChosenDevicesProvider()) { entry in
+            DevicesWidgetView(entry: entry)
+                .containerBackground(.background, for: .widget)
+        }
+        .configurationDisplayName("Chosen devices")
+        .description("Only the devices you choose, in your order. Edit the widget to pick them.")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        .contentMarginsDisabled()
+    }
+}
+
+// MARK: - Dispositivo elegible
 
 struct DeviceEntity: AppEntity {
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "Device"
@@ -95,6 +143,8 @@ struct DeviceQuery: EntityQuery {
         SharedSnapshot.load().map { DeviceEntity(id: $0.id, name: $0.name) }
     }
 }
+
+// MARK: - Un dispositivo, a elegir
 
 struct SelectDeviceIntent: WidgetConfigurationIntent {
     static let title: LocalizedStringResource = "Choose device"
@@ -131,6 +181,7 @@ struct DeviceWidget: Widget {
 struct WidgetsBundle: WidgetBundle {
     var body: some Widget {
         DevicesWidget()
+        ChosenDevicesWidget()
         DeviceWidget()
     }
 }

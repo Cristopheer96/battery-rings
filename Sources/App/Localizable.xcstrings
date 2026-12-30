@@ -1,12 +1,32 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ is at %lld%%.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está al %lld%%."
+          }
+        }
+      }
+    },
     "%lld min ago": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "hace %lld min"
+          }
+        }
+      }
+    },
+    "Alert at": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avisar al llegar a"
           }
         }
       }
@@ -41,6 +61,26 @@
         }
       }
     },
+    "Low battery": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batería baja"
+          }
+        }
+      }
+    },
+    "Low battery alerts": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avisos de batería baja"
+          }
+        }
+      }
+    },
     "Nearby · approx.": {
       "localizations": {
         "es": {
@@ -67,6 +107,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sin dispositivos por ahora"
+          }
+        }
+      }
+    },
+    "Open at login": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir al iniciar sesión"
           }
         }
       }
@@ -107,6 +157,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Actualizar"
+          }
+        }
+      }
+    },
+    "Turn on notifications in System Settings…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activar notificaciones en Ajustes del Sistema…"
           }
         }
       }

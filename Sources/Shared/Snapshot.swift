@@ -7,6 +7,8 @@ struct SnapshotDevice: Codable, Identifiable, Hashable {
     var symbol: String
     var percent: Int
     var charging: Bool
+    // Solo AirPods: cada auricular y el estuche
+    var detail: String?
 }
 
 enum SharedSnapshot {

@@ -2,12 +2,34 @@ import SwiftUI
 
 struct PanelView: View {
     @Environment(DeviceStore.self) private var store
+    @AppStorage(LowBatteryAlerts.enabledKey) private var alertsEnabled = true
+    @AppStorage(LowBatteryAlerts.thresholdKey) private var alertThreshold = 20
+    @State private var alertsBlocked = false
+    @State private var opensAtLogin = LoginItem.isEnabled
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 Text(verbatim: "Battery Rings").font(.headline)
                 Spacer()
+                Menu {
+                    Toggle("Low battery alerts", isOn: $alertsEnabled)
+                    Picker("Alert at", selection: $alertThreshold) {
+                        ForEach(LowBatteryAlerts.thresholds, id: \.self) { Text(verbatim: "\($0)%").tag($0) }
+                    }
+                    if alertsBlocked {
+                        Divider()
+                        Button("Turn on notifications in System Settings…") {
+                            NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension")!)
+                        }
+                    }
+                } label: {
+                    Image(systemName: alertsEnabled && !alertsBlocked ? "bell" : "bell.slash")
+                }
+                .menuStyle(.borderlessButton)
+                .menuIndicator(.hidden)
+                .fixedSize()
+                .help("Low battery alerts")
                 Button {
                     store.refresh(scanSeconds: 30)
                 } label: {
@@ -23,6 +45,8 @@ struct PanelView: View {
             .padding(.horizontal, 14)
             .padding(.top, 12)
             .padding(.bottom, 6)
+            // Se vuelve a consultar al refrescar, por si el permiso cambió en Ajustes
+            .task(id: store.lastRefresh) { alertsBlocked = await LowBatteryAlerts.blocked() }
 
             if store.devices.isEmpty {
                 Text(store.refreshing ? LocalizedStringKey("Looking for devices…") : LocalizedStringKey("No devices yet"))
@@ -50,6 +74,14 @@ struct PanelView: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
+                Toggle("Open at login", isOn: Binding(get: { opensAtLogin }, set: { enabled in
+                    LoginItem.set(enabled)
+                    // Se lee de vuelta: macOS puede no haberlo aceptado
+                    opensAtLogin = LoginItem.isEnabled
+                }))
+                .toggleStyle(.checkbox)
+                .controlSize(.small)
+                .font(.caption)
                 Button("Quit") { NSApp.terminate(nil) }
                     .buttonStyle(.borderless)
                     .font(.caption)
@@ -59,7 +91,10 @@ struct PanelView: View {
         }
         .frame(width: 330)
         // Al abrir el panel: lectura fresca y escaneo más largo
-        .onAppear { store.refresh(scanSeconds: 30) }
+        .onAppear {
+            store.refresh(scanSeconds: 30)
+            opensAtLogin = LoginItem.isEnabled
+        }
     }
 }
 

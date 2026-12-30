@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Battery Rings — every battery, at a glance</title>
+<meta name="description" content="Desktop widgets and a menu bar panel for the battery of your iPhone, iPad, AirPods, keyboard, mouse and Mac. Free and open source for macOS.">
+<meta property="og:title" content="Battery Rings">
+<meta property="og:description" content="The battery of your iPhone, AirPods, keyboard, mouse and Mac on your desktop. Free and open source for macOS.">
+<meta property="og:image" content="https://cristopheer96.github.io/battery-rings/widgets-light.png">
+<meta name="theme-color" content="#f5f7f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0f0d" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icon.png">
+<style>
+  :root {
+    --bg: #f5f7f3;
+    --surface: #ffffff;
+    --surface-2: #eef2ec;
+    --text: #131816;
+    --muted: #5a6661;
+    --line: rgba(19, 24, 22, .09);
+    --accent: #14803a;
+    --green: #30d158;
+    --lime: #b7f36b;
+    --red: #ff453a;
+    --track: rgba(118, 128, 123, .28);
+    --widget: #ffffff;
+    --tile: rgba(118, 128, 123, .16);
+    --shadow: 0 1px 2px rgba(0, 0, 0, .05), 0 14px 36px rgba(18, 48, 28, .10);
+    --wall: radial-gradient(90% 110% at 0% 0%, #d4f3c4 0%, transparent 58%),
+            radial-gradient(80% 100% at 100% 0%, #c6e6fb 0%, transparent 60%),
+            linear-gradient(165deg, #f4e9cf 0%, #ead8f5 100%);
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b0f0d;
+      --surface: #141a17;
+      --surface-2: #1a221e;
+      --text: #edf3ee;
+      --muted: #98a69f;
+      --line: rgba(255, 255, 255, .09);
+      --accent: #5fe086;
+      --track: rgba(255, 255, 255, .17);
+      --widget: #1c1e1d;
+      --tile: rgba(255, 255, 255, .10);
+      --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 14px 36px rgba(0, 0, 0, .45);
+      --wall: radial-gradient(90% 110% at 0% 0%, #14432a 0%, transparent 58%),
+              radial-gradient(80% 100% at 100% 0%, #173a52 0%, transparent 60%),
+              linear-gradient(165deg, #3a2f18 0%, #2c1f3d 100%);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.55 var(--font); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  h1, h2, h3, p { margin: 0; }
+  .wrap { width: min(1120px, 100% - 40px); margin-inline: auto; }
+  :focus-visible { outline: 3px solid var(--green); outline-offset: 3px; border-radius: 8px; }
+
+  /* Barra superior */
+  .nav { position: sticky; top: 0; z-index: 10; backdrop-filter: saturate(1.6) blur(16px); -webkit-backdrop-filter: saturate(1.6) blur(16px); background: color-mix(in srgb, var(--bg) 78%, transparent); border-bottom: 1px solid var(--line); }
+  .nav .wrap { display: flex; align-items: center; gap: 22px; height: 60px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; text-decoration: none; letter-spacing: -.01em; }
+  .brand img { width: 30px; height: 30px; }
+  .nav nav { display: flex; gap: 22px; margin-left: auto; font-size: 15px; }
+  .nav nav a { text-decoration: none; color: var(--muted); }
+  .nav nav a:hover { color: var(--text); }
+  .lang { font: 600 13px var(--font); color: var(--text); background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+  .btn { display: inline-flex; align-items: center; gap: 9px; font: 600 16px var(--font); text-decoration: none; border-radius: 999px; padding: 12px 22px; border: 1px solid transparent; transition: transform .15s ease, box-shadow .15s ease; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn svg { width: 19px; height: 19px; }
+  .btn.primary { background: var(--text); color: var(--bg); box-shadow: var(--shadow); }
+  .btn.ghost { border-color: var(--line); background: var(--surface); }
+  .btn.small { font-size: 14px; padding: 8px 15px; }
+
+  /* Portada */
+  .hero { padding: 76px 0 40px; text-align: center; }
+  .hero-icon { width: 112px; height: 112px; filter: drop-shadow(0 16px 26px rgba(20, 110, 50, .28)); }
+  .hero h1 { font-size: clamp(36px, 9.4vw, 84px); line-height: 1.02; letter-spacing: -.045em; font-weight: 720; margin: 22px auto 0; }
+  .hero h1 em { display: block; padding-bottom: .08em; font-style: normal; background: linear-gradient(100deg, #17a046, #7ccf2c); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  @media (prefers-color-scheme: dark) { .hero h1 em { background-image: linear-gradient(100deg, var(--green), var(--lime)); } }
+  .hero .lead { font-size: clamp(18px, 2.1vw, 21px); color: var(--muted); max-width: 58ch; margin: 22px auto 0; }
+  .cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 30px; }
+  .pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; margin-top: 22px; font-size: 14px; color: var(--muted); }
+  .pills span::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--green); margin-right: 8px; vertical-align: 1px; }
+
+  /* Escritorio de muestra */
+  .desk { position: relative; margin: 54px auto 0; border-radius: 26px; background: var(--wall); border: 1px solid var(--line); box-shadow: var(--shadow); overflow: hidden; text-align: left; }
+  .menubar { display: flex; justify-content: flex-end; align-items: center; gap: 16px; height: 34px; padding: 0 18px; font-size: 13px; font-weight: 550; background: color-mix(in srgb, var(--widget) 45%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .menubar svg { width: 22px; height: 22px; }
+  .menubar .on { background: color-mix(in srgb, var(--text) 14%, transparent); border-radius: 6px; padding: 2px 7px; display: flex; }
+  .desk-body { display: grid; grid-template-columns: minmax(0, 1fr) 363px; gap: 26px; padding: 26px 26px 34px; align-items: start; }
+  .stack { display: grid; gap: 18px; justify-content: start; }
+  .desk .stack { zoom: 1.2; }
+  .desk .panel { zoom: 1.1; }
+  .pair { display: flex; gap: 18px; }
+
+  .widget { background: var(--widget); border-radius: 24px; box-shadow: 0 10px 26px rgba(0, 0, 0, .14); }
+  .w-medium { width: 364px; height: 170px; display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; padding: 0 16px; }
+  .w-medium .cell { display: grid; justify-items: center; gap: 9px; font-size: 15px; font-weight: 550; }
+  .w-small { width: 173px; height: 170px; padding: 17px; }
+  .w-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; place-items: center; padding: 11px 12px; }
+  .w-single { display: flex; flex-direction: column; justify-content: space-between; }
+  .w-single .big { font-size: 34px; line-height: 1; letter-spacing: -.02em; font-weight: 550; }
+  .w-single small { display: block; font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+  .ring { width: 66px; height: 66px; display: block; }
+  /* Con seis dispositivos los anillos se achican, como en la app */
+  .w-medium.six { grid-template-columns: repeat(6, 1fr); padding: 0 12px; }
+  .w-medium.six .cell { gap: 6px; font-size: 12.5px; }
+  .w-medium.six .ring { width: 46px; height: 46px; }
+  .w-grid.six { grid-template-columns: repeat(3, 1fr); gap: 16px 8px; padding: 0 11px; align-content: center; }
+  .w-grid.six .ring { width: 44px; height: 44px; }
+  .w-grid .ring { width: 69px; height: 69px; }
+  .w-single .ring { width: 64px; height: 64px; }
+  .ring svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .ring .track { stroke: var(--track); }
+  .ring .fill { stroke: var(--green); transition: stroke-dasharray 1.2s cubic-bezier(.2, .8, .2, 1); }
+  .ring .fill.low { stroke: var(--red); }
+  .ring .bolt { fill: var(--green); }
+  .ring .glyph { fill: none; stroke: var(--text); stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Panel de la barra de menú */
+  .panel { background: color-mix(in srgb, var(--widget) 92%, transparent); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 18px 40px rgba(0, 0, 0, .22); font-size: 13px; overflow: hidden; }
+  .panel header { display: flex; align-items: center; gap: 10px; padding: 12px 14px 6px; font-weight: 650; font-size: 14px; }
+  .panel header svg { width: 15px; height: 15px; color: var(--muted); }
+  .panel header span { margin-right: auto; }
+  .row { display: flex; align-items: center; gap: 10px; padding: 7px 14px; }
+  .tile { width: 34px; height: 34px; border-radius: 8px; background: var(--tile); display: grid; place-items: center; flex: none; }
+  .lico svg { width: 21px; height: 21px; }
+  .tile svg, .lico svg { fill: none; stroke: var(--text); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .tile svg { width: 20px; height: 20px; fill: none; stroke: var(--text); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .row .name { font-weight: 550; line-height: 1.25; margin-right: auto; }
+  .row .name small { display: block; font-weight: 400; font-size: 11.5px; color: var(--muted); }
+  .lvl { display: flex; align-items: center; gap: 5px; font-weight: 550; font-variant-numeric: tabular-nums; }
+  .lvl .zap { width: 9px; height: 11px; fill: var(--green); }
+  .w-large { width: 364px; height: 366px; padding: 8px 18px; display: grid; grid-template-rows: repeat(6, 1fr); font-size: 13.5px; }
+  .lrow { display: flex; align-items: center; gap: 10px; font-weight: 550; }
+  .lrow + .lrow { border-top: 1px solid var(--line); }
+  .lico { width: 26px; display: grid; place-items: center; flex: none; }
+  .lname { margin-right: auto; line-height: 1.25; }
+  .lname small { display: block; font-weight: 400; font-size: 11px; color: var(--muted); }
+  .cellbar { width: 26px; height: 12px; border: 1px solid color-mix(in srgb, var(--muted) 70%, transparent); border-radius: 3.5px; padding: 1px; }
+  .cellbar i { display: block; height: 100%; border-radius: 2px; background: var(--text); }
+  .cellbar i.g { background: var(--green); }
+  .cellbar i.r { background: var(--red); }
+  .parts { display: flex; gap: 11px; text-align: center; font-weight: 550; }
+  .parts small { display: block; font-size: 9.5px; color: var(--muted); font-weight: 550; }
+  .panel footer { display: flex; justify-content: space-between; border-top: 1px solid var(--line); margin-top: 6px; padding: 8px 14px; font-size: 11.5px; color: var(--muted); }
+  .panel footer b { color: var(--text); font-weight: 500; }
+
+  /* Secciones */
+  section { padding: 92px 0 0; }
+  .eyebrow { font-size: 13px; font-weight: 650; letter-spacing: .09em; text-transform: uppercase; color: var(--accent); }
+  h2 { font-size: clamp(30px, 4.4vw, 48px); line-height: 1.08; letter-spacing: -.035em; font-weight: 700; margin-top: 10px; max-width: 20ch; }
+  .sub { color: var(--muted); font-size: 19px; max-width: 60ch; margin-top: 14px; }
+
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 40px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 24px; }
+  .card .ico { width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(140deg, var(--green), var(--lime)); display: grid; place-items: center; margin-bottom: 16px; }
+  .card .ico svg { width: 22px; height: 22px; fill: none; stroke: #0c2a15; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .card h3 { font-size: 18px; letter-spacing: -.01em; }
+  .card p { color: var(--muted); font-size: 15.5px; margin-top: 7px; }
+
+  /* Novedades */
+  .tag { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #0c2a15; background: linear-gradient(140deg, var(--green), var(--lime)); border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+  .newpill { display: flex; align-items: center; gap: 10px; width: fit-content; max-width: 100%; margin: 0 auto 28px; padding: 6px 16px 6px 6px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); font-size: 14.5px; color: var(--muted); text-decoration: none; text-align: left; }
+  .newpill:hover { color: var(--text); }
+  .whatsnew { padding: 44px 40px; border-radius: 26px; border: 1px solid color-mix(in srgb, var(--green) 38%, transparent); background: radial-gradient(110% 130% at 0% 0%, color-mix(in srgb, var(--green) 17%, transparent) 0%, transparent 62%), var(--surface); }
+  .whatsnew .cards { grid-template-columns: repeat(3, 1fr); margin-top: 30px; }
+  .whatsnew .card { background: color-mix(in srgb, var(--bg) 55%, var(--surface)); padding: 22px; }
+  .whatsnew .card .tag { display: inline-block; margin-bottom: 12px; }
+  .card { position: relative; }
+  .card .tag.corner { position: absolute; top: 22px; right: 22px; }
+
+  .layouts { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: start; gap: 40px; margin-top: 44px; padding: 44px 24px; border-radius: 26px; background: var(--wall); border: 1px solid var(--line); }
+  .lay-col { display: grid; gap: 26px; justify-items: center; }
+  .lay-pair { display: flex; gap: 18px; }
+  .layouts figure { margin: 0; display: grid; gap: 12px; justify-items: center; }
+  .layouts figcaption { font-size: 13px; font-weight: 550; text-align: center; white-space: nowrap; background: color-mix(in srgb, var(--widget) 70%, transparent); border-radius: 999px; padding: 4px 11px; }
+
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+  .notice { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 14px 16px; display: flex; gap: 13px; align-items: center; box-shadow: var(--shadow); max-width: 400px; }
+  .notice img { width: 42px; height: 42px; flex: none; }
+  .notice b { display: block; font-size: 15px; }
+  .notice p { font-size: 14.5px; color: var(--muted); }
+  .notice time { margin-left: auto; align-self: flex-start; font-size: 12.5px; color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chips button { font: 600 14px var(--font); color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 8px 15px; cursor: pointer; }
+  .chips button[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: transparent; }
+  .demo { background: var(--surface-2); border: 1px solid var(--line); border-radius: 26px; padding: 34px; }
+  .demo .hint { font-size: 13.5px; color: var(--muted); margin-top: 22px; }
+
+  .table { margin-top: 36px; background: var(--surface); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; font-size: 15.5px; }
+  th, td { text-align: left; padding: 15px 20px; vertical-align: top; }
+  th { font-size: 12.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); font-weight: 650; background: var(--surface-2); }
+  tr + tr td { border-top: 1px solid var(--line); }
+  td:first-child { font-weight: 600; white-space: nowrap; }
+  td:last-child { color: var(--muted); }
+  code { font: 13.5px var(--mono); background: var(--surface-2); border-radius: 6px; padding: 2px 6px; }
+
+  .build { display: grid; grid-template-columns: 1.15fr .85fr; gap: 22px; margin-top: 36px; align-items: start; }
+  .term { background: #0e1311; color: #e6f0e9; border-radius: 22px; padding: 20px 22px 22px; position: relative; border: 1px solid rgba(255, 255, 255, .08); }
+  .term pre { margin: 0; font: 14px/1.75 var(--mono); white-space: pre-wrap; word-break: break-word; }
+  .term .c { color: #7f9287; }
+  .term .p { color: var(--green); user-select: none; }
+  .copy { position: absolute; top: 14px; right: 14px; font: 600 12.5px var(--font); color: #e6f0e9; background: rgba(255, 255, 255, .10); border: 0; border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+  .notes { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 24px; }
+  .notes h3 { font-size: 17px; }
+  .notes ul { margin: 12px 0 0; padding-left: 19px; color: var(--muted); font-size: 15.5px; display: grid; gap: 8px; }
+
+  .open { margin-top: 92px; border-radius: 30px; padding: 60px 28px; text-align: center; color: #eaf5ec; background: radial-gradient(80% 140% at 50% 0%, #1d5a33 0%, #0c1711 62%); border: 1px solid rgba(255, 255, 255, .08); }
+  .open h2 { margin-inline: auto; color: #fff; }
+  .open p { color: #b9cfc0; max-width: 54ch; margin: 14px auto 0; font-size: 19px; }
+  .open .btn.primary { background: linear-gradient(100deg, var(--green), var(--lime)); color: #08200f; }
+  .open .btn.ghost { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .14); color: #fff; }
+
+  .foot { padding: 34px 0 46px; font-size: 13.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px 22px; justify-content: space-between; }
+
+  @media (max-width: 980px) {
+    .cards, .whatsnew .cards { grid-template-columns: repeat(2, 1fr); }
+    .desk-body { grid-template-columns: 1fr; justify-items: center; }
+    .desk .stack, .desk .panel { zoom: 1; }
+    .panel { width: min(330px, 100%); }
+    .split, .build { grid-template-columns: 1fr; gap: 26px; }
+    .layouts { grid-template-columns: 1fr; justify-items: center; }
+  }
+  @media (max-width: 620px) {
+    .nav nav { display: none; }
+    .lang { margin-left: auto; }
+    .hero { padding-top: 48px; }
+    .cards, .whatsnew .cards { grid-template-columns: 1fr; }
+    .whatsnew { padding: 28px 18px; }
+    .newpill { border-radius: 18px; font-size: 13.5px; }
+    .w-grid.six { gap: 14px 6px; padding: 0 9px; }
+    .w-grid.six .ring { width: 40px; height: 40px; }
+    .desk-body { padding: 18px 12px 24px; }
+    .w-medium { width: min(364px, 100%); }
+    .stack { justify-items: center; justify-content: center; width: 100%; }
+    .pair { gap: 12px; }
+    .w-small { width: 156px; height: 156px; padding: 14px; }
+    .w-grid { padding: 10px; }
+    .w-grid .ring { width: 63px; height: 63px; }
+    .w-single .ring { width: 58px; height: 58px; }
+    .w-single .big { font-size: 30px; }
+    .w-medium { padding: 0 6px; }
+    .w-medium .ring { width: 62px; height: 62px; }
+    .w-large { width: min(364px, 100%); }
+    .lay-pair { gap: 14px; }
+    .layouts figcaption { font-size: 12px; padding: 4px 9px; }
+    .demo { padding: 22px 16px; }
+    section { padding-top: 68px; }
+    /* En móvil cada fila de la tabla pasa a ser un bloque */
+    thead { display: none; }
+    table, tbody, tr, td { display: block; }
+    table { font-size: 15px; }
+    tr { padding: 14px 16px; }
+    tr + tr { border-top: 1px solid var(--line); }
+    td, tr + tr td { padding: 0; border: 0; }
+    td:first-child { white-space: normal; }
+    td:nth-child(2) { margin: 3px 0 5px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .ring .fill, .btn { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="icon.png" alt=""> Battery Rings</a>
+    <nav>
+      <a href="#new" data-i18n="nav.new">What's new</a>
+      <a href="#features" data-i18n="nav.features">Features</a>
+      <a href="#sources" data-i18n="nav.sources">How it works</a>
+      <a href="#build" data-i18n="nav.build">Build</a>
+    </nav>
+    <button class="lang" id="lang" type="button" aria-label="Cambiar a español">ES</button>
+    <a class="btn ghost small" href="https://github.com/Cristopheer96/battery-rings">GitHub</a>
+  </div>
+</div>
+
+<main id="top">
+  <div class="wrap hero">
+    <img class="hero-icon" src="icon.png" alt="Battery Rings">
+    <a class="newpill" href="#new"><span class="tag" data-i18n="badge.new">New</span><span data-i18n="new.pill">Logitech keyboards and mice, every battery in one widget, low battery alerts</span></a>
+    <h1 data-i18n="hero.title">Every battery, <em>at a glance.</em></h1>
+    <p class="lead" data-i18n="hero.lead">Battery Rings puts the battery of your iPhone, iPad, AirPods, keyboard, mouse and Mac on your desktop and in your menu bar. Free and open source, for macOS.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/Cristopheer96/battery-rings">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
+        <span data-i18n="cta.github">View on GitHub</span>
+      </a>
+      <a class="btn ghost" href="#build" data-i18n="cta.build">Build it from source</a>
+    </div>
+    <div class="pills">
+      <span data-i18n="pill.os">macOS 14 or later</span>
+      <span data-i18n="pill.license">MIT license</span>
+      <span data-i18n="pill.private">No account, no tracking</span>
+    </div>
+
+    <div class="desk" role="img" aria-label="Battery Rings widgets and menu bar panel on a Mac desktop" data-i18n-label="desk.label">
+      <div class="menubar" aria-hidden="true">
+        <span class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="2.5" y="8" width="16.5" height="8" rx="2.4"/><rect x="4.4" y="9.9" width="9.4" height="4.2" rx="1" fill="currentColor" stroke="none"/><path d="M21.3 10.6v2.8" stroke-linecap="round"/></svg></span>
+        <span>9:41</span>
+      </div>
+      <div class="desk-body" aria-hidden="true">
+        <div class="stack">
+          <div class="widget w-medium six">
+            <div class="cell"><span class="ring" data-pct="81" data-icon="laptop" data-charging></span><span>81%</span></div>
+            <div class="cell"><span class="ring" data-pct="64" data-icon="phone" data-charging></span><span>64%</span></div>
+            <div class="cell"><span class="ring" data-pct="80" data-icon="buds"></span><span>80%</span></div>
+            <div class="cell"><span class="ring" data-pct="18" data-icon="headphones"></span><span>18%</span></div>
+            <div class="cell"><span class="ring" data-pct="80" data-icon="keyboard"></span><span>80%</span></div>
+            <div class="cell"><span class="ring" data-pct="75" data-icon="mouse"></span><span>75%</span></div>
+          </div>
+          <div class="pair">
+            <div class="widget w-small w-single"><span class="ring" data-pct="64" data-icon="phone" data-charging></span><span><small>iPhone</small><span class="big">64%</span></span></div>
+            <div class="widget w-small w-grid six">
+              <span class="ring" data-pct="81" data-icon="laptop" data-charging></span>
+              <span class="ring" data-pct="64" data-icon="phone" data-charging></span>
+              <span class="ring" data-pct="80" data-icon="buds"></span>
+              <span class="ring" data-pct="18" data-icon="headphones"></span>
+              <span class="ring" data-pct="80" data-icon="keyboard"></span>
+              <span class="ring" data-pct="75" data-icon="mouse"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <header>
+            <span>Battery Rings</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 2h-14zM10 21h4"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4v4h-4"/></svg>
+          </header>
+          <div class="row"><span class="tile" data-icon="laptop"></span><span class="name">MacBook Pro<small data-i18n="p.plugged">Plugged in</small></span><span class="lvl"><svg class="zap" viewBox="0 0 9 11"><path d="M5.4 0 .6 6.1h3L2.9 11l5.5-6.6h-3z"/></svg>81%<span class="cellbar"><i class="g" style="width:81%"></i></span></span></div>
+          <div class="row"><span class="tile" data-icon="phone"></span><span class="name">iPhone<small>Wi‑Fi</small></span><span class="lvl"><svg class="zap" viewBox="0 0 9 11"><path d="M5.4 0 .6 6.1h3L2.9 11l5.5-6.6h-3z"/></svg>64%<span class="cellbar"><i class="g" style="width:64%"></i></span></span></div>
+          <div class="row"><span class="tile" data-icon="buds"></span><span class="name">AirPods Pro</span><span class="parts"><span><small data-i18n="p.l">L</small>80%</span><span><small data-i18n="p.r">R</small>85%</span><span><small data-i18n="p.case">Case</small>40%</span></span></div>
+          <div class="row"><span class="tile" data-icon="headphones"></span><span class="name">AirPods Max</span><span class="lvl">18%<span class="cellbar"><i class="r" style="width:18%"></i></span></span></div>
+          <div class="row"><span class="tile" data-icon="keyboard"></span><span class="name">MX Keys Mini</span><span class="lvl">80%<span class="cellbar"><i style="width:80%"></i></span></span></div>
+          <div class="row"><span class="tile" data-icon="mouse"></span><span class="name">MX Master 4</span><span class="lvl">75%<span class="cellbar"><i style="width:75%"></i></span></span></div>
+          <footer><span data-i18n="p.updated">Updated 9:41</span><b data-i18n="p.quit">Quit</b></footer>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section id="new">
+    <div class="wrap">
+      <div class="whatsnew">
+        <p class="eyebrow" data-i18n="new.eyebrow">What's new</p>
+        <h2 data-i18n="new.title">New in Battery Rings.</h2>
+        <div class="cards">
+          <div class="card"><span class="tag" data-i18n="badge.new">New</span><h3 data-i18n="n1.t">Logitech and Bluetooth LE accessories</h3><p data-i18n="n1.d">MX keyboards and mice now show their battery, next to your Apple devices.</p></div>
+          <div class="card"><span class="tag" data-i18n="badge.new">New</span><h3 data-i18n="n2.t">Every battery in one widget</h3><p data-i18n="n2.d">Rings shrink to fit: up to eight in the medium widget and nine in the small one.</p></div>
+          <div class="card"><span class="tag" data-i18n="badge.new">New</span><h3 data-i18n="n3.t">List widget</h3><p data-i18n="n3.d">A large widget with names, levels, and each AirPod with its case.</p></div>
+          <div class="card"><span class="tag" data-i18n="badge.new">New</span><h3 data-i18n="n4.t">Your pick, your order</h3><p data-i18n="n4.d">The Chosen devices widget shows only the devices you select.</p></div>
+          <div class="card"><span class="tag" data-i18n="badge.new">New</span><h3 data-i18n="n5.t">Low battery alerts</h3><p data-i18n="n5.d">A notification before a device runs out, at the level you set.</p></div>
+          <div class="card"><span class="tag" data-i18n="badge.new">New</span><h3 data-i18n="n6.t">Opens at login</h3><p data-i18n="n6.d">Widgets stay current without you opening the app.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <p class="eyebrow" data-i18n="f.eyebrow">What it does</p>
+      <h2 data-i18n="f.title">Small app. Everything you charge.</h2>
+      <div class="cards">
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2.2"/><rect x="13" y="3" width="8" height="8" rx="2.2"/><rect x="3" y="13" width="18" height="8" rx="2.2"/></svg></div><h3 data-i18n="f1.t">Desktop widgets</h3><p data-i18n="f1.d">Four layouts for your desktop or Notification Center: rings, one device or a full list.</p></div>
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.6"/><path d="M3 8.5h18M7 13h10M7 16.5h6"/></svg></div><h3 data-i18n="f2.t">Menu bar panel</h3><p data-i18n="f2.d">Every device one click away, with left, right and case levels for your AirPods.</p></div>
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 2h-14zM10 21h4"/></svg></div><span class="tag corner" data-i18n="badge.new">New</span><h3 data-i18n="f3.t">Low battery alerts</h3><p data-i18n="f3.d">A notification when a device drops to the level you pick, from 5% to 25%.</p></div>
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3.5 9.5a12.5 12.5 0 0 1 17 0M6.5 13a8 8 0 0 1 11 0M9.6 16.4a3.6 3.6 0 0 1 4.8 0"/><path d="M12 19.6h.01"/></svg></div><h3 data-i18n="f4.t">iPhone and iPad over Wi‑Fi</h3><p data-i18n="f4.d">No cable needed once your device trusts your Mac.</p></div>
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><rect x="2.6" y="6.6" width="18.8" height="10.8" rx="2.3"/><path d="M6.2 10.3h.01M9.1 10.3h.01M12 10.3h.01M14.9 10.3h.01M17.8 10.3h.01M8 13.9h8"/></svg></div><span class="tag corner" data-i18n="badge.new">New</span><h3 data-i18n="f5.t">Keyboards and mice too</h3><p data-i18n="f5.d">Magic accessories, plus Logitech MX and other Bluetooth LE keyboards and mice.</p></div>
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 2.6 14.6 0 17M12 3.5c-2.6 2.4-2.6 14.6 0 17"/></svg></div><h3 data-i18n="f6.t">English and Spanish</h3><p data-i18n="f6.d">The app and its widgets follow your system language.</p></div>
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.4"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/></svg></div><h3 data-i18n="f7.t">Private by design</h3><p data-i18n="f7.d">No account, no analytics, no servers. Readings never leave your Mac.</p></div>
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="m8.5 7.5-5 4.5 5 4.5M15.5 7.5l5 4.5-5 4.5M13.4 5l-2.8 14"/></svg></div><h3 data-i18n="f8.t">Open source</h3><p data-i18n="f8.d">MIT licensed. Read the code, change it and make it yours.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="widgets">
+    <div class="wrap">
+      <p class="eyebrow" data-i18n="w.eyebrow">Widgets</p>
+      <h2 data-i18n="w.title">Pick the layout that fits your desktop.</h2>
+      <p class="sub" data-i18n="w.sub">Rings shrink so every device fits, turn red at 20% or below and show a bolt while charging. A second widget shows only the devices you choose, in your order.</p>
+      <div class="layouts">
+        <div class="lay-col">
+          <figure>
+            <div class="widget w-medium">
+              <div class="cell"><span class="ring" data-pct="96" data-icon="phone" data-charging></span><span>96%</span></div>
+              <div class="cell"><span class="ring" data-pct="55" data-icon="buds"></span><span>55%</span></div>
+              <div class="cell"><span class="ring" data-pct="12" data-icon="keyboard"></span><span>12%</span></div>
+              <div class="cell"><span class="ring" data-pct="73" data-icon="laptop"></span><span>73%</span></div>
+            </div>
+            <figcaption data-i18n="w.c1">Medium: up to eight rings</figcaption>
+          </figure>
+          <div class="lay-pair">
+            <figure>
+              <div class="widget w-small w-single"><span class="ring" data-pct="88" data-icon="headphones"></span><span><small>AirPods Max</small><span class="big">88%</span></span></div>
+              <figcaption data-i18n="w.c2">Small: one device</figcaption>
+            </figure>
+            <figure>
+              <div class="widget w-small w-grid">
+                <span class="ring" data-pct="96" data-icon="phone" data-charging></span>
+                <span class="ring" data-pct="55" data-icon="buds"></span>
+                <span class="ring" data-pct="12" data-icon="keyboard"></span>
+                <span class="ring"></span>
+              </div>
+              <figcaption data-i18n="w.c3">Small: up to nine rings</figcaption>
+            </figure>
+          </div>
+        </div>
+        <figure>
+          <div class="widget w-large">
+            <div class="lrow"><span class="lico" data-icon="phone"></span><span class="lname">iPhone</span><span class="lvl"><svg class="zap" viewBox="0 0 9 11"><path d="M5.4 0 .6 6.1h3L2.9 11l5.5-6.6h-3z"/></svg>96%<span class="cellbar"><i class="g" style="width:96%"></i></span></span></div>
+            <div class="lrow"><span class="lico" data-icon="buds"></span><span class="lname">AirPods Pro<small data-i18n="w.detail">L 55% · R 60% · Case 90%</small></span><span class="lvl">55%<span class="cellbar"><i class="g" style="width:55%"></i></span></span></div>
+            <div class="lrow"><span class="lico" data-icon="headphones"></span><span class="lname">AirPods Max</span><span class="lvl">88%<span class="cellbar"><i class="g" style="width:88%"></i></span></span></div>
+            <div class="lrow"><span class="lico" data-icon="keyboard"></span><span class="lname">MX Keys Mini</span><span class="lvl">12%<span class="cellbar"><i class="r" style="width:12%"></i></span></span></div>
+            <div class="lrow"><span class="lico" data-icon="mouse"></span><span class="lname">MX Master 4</span><span class="lvl">75%<span class="cellbar"><i class="g" style="width:75%"></i></span></span></div>
+            <div class="lrow"><span class="lico" data-icon="laptop"></span><span class="lname">MacBook Pro</span><span class="lvl">73%<span class="cellbar"><i class="g" style="width:73%"></i></span></span></div>
+          </div>
+          <figcaption data-i18n="w.c4">Large: a list of up to eight devices</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="alerts">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow" data-i18n="a.eyebrow">Alerts</p>
+        <h2 data-i18n="a.title">A heads-up before it runs out.</h2>
+        <p class="sub" data-i18n="a.sub">Battery Rings notifies you once when a device reaches your threshold, and stays quiet while it's charging. Your Mac is left out: macOS already warns you about it.</p>
+      </div>
+      <div class="demo">
+        <div class="notice">
+          <img src="icon.png" alt="">
+          <div><b data-i18n="a.n.title">Low battery</b><p><span data-i18n="a.n.body">AirPods Max is at</span> <span id="level">20</span>%.</p></div>
+          <time data-i18n="a.n.now">now</time>
+        </div>
+        <div class="chips" role="group" aria-label="Alert level" data-i18n-label="a.group">
+          <button type="button" aria-pressed="false">5%</button>
+          <button type="button" aria-pressed="false">10%</button>
+          <button type="button" aria-pressed="false">15%</button>
+          <button type="button" aria-pressed="true">20%</button>
+          <button type="button" aria-pressed="false">25%</button>
+        </div>
+        <p class="hint" data-i18n="a.hint">Choose the level, or turn alerts off, from the bell in the panel.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="sources">
+    <div class="wrap">
+      <p class="eyebrow" data-i18n="s.eyebrow">How it works</p>
+      <h2 data-i18n="s.title">Where the readings come from.</h2>
+      <p class="sub" data-i18n="s.sub">No helper app on your phone. Battery Rings asks macOS and listens to what your devices already broadcast.</p>
+      <div class="table">
+        <table>
+          <thead><tr><th data-i18n="s.h1">Device</th><th data-i18n="s.h2">Source</th><th data-i18n="s.h3">Good to know</th></tr></thead>
+          <tbody>
+            <tr><td>Mac</td><td data-i18n="s.r1.s">IOKit power sources</td><td data-i18n="s.r1.n">Public API.</td></tr>
+            <tr><td>iPhone, iPad</td><td><code>MobileDevice.framework</code></td><td data-i18n="s.r2.n">Over USB or Wi‑Fi. The device must trust this Mac and have "Show this iPhone when on Wi‑Fi" turned on in Finder.</td></tr>
+            <tr><td data-i18n="s.r3.d">AirPods, connected</td><td><code>IOBluetoothDevice</code></td><td data-i18n="s.r3.n">Exact levels. The charging state comes from their Bluetooth LE advertisements.</td></tr>
+            <tr><td data-i18n="s.r4.d">AirPods, nearby</td><td data-i18n="s.r4.s">Bluetooth LE advertisements</td><td data-i18n="s.r4.n">In 10% steps, while the case is open or they're in use. Only models paired with this Mac.</td></tr>
+            <tr><td>Magic Keyboard, Mouse, Trackpad</td><td>IORegistry</td><td data-i18n="s.r5.n">While connected.</td></tr>
+            <tr><td data-i18n="s.r6.d">Other Bluetooth LE keyboards and mice</td><td data-i18n="s.r6.s">GATT Battery Service</td><td data-i18n="s.r6.n">Logitech MX, for example. While connected to this Mac.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="build">
+    <div class="wrap">
+      <p class="eyebrow" data-i18n="b.eyebrow">Build</p>
+      <h2 data-i18n="b.title">From source to your menu bar.</h2>
+      <p class="sub" data-i18n="b.sub">There are no prebuilt binaries yet. You need Xcode 16 or later and an Apple Developer team to sign with.</p>
+      <div class="build">
+        <div class="term">
+          <button class="copy" id="copy" type="button" data-i18n="b.copy">Copy</button>
+<pre id="cmd"><span class="p">$ </span>git clone https://github.com/Cristopheer96/battery-rings.git
+<span class="p">$ </span>cd battery-rings
+<span class="p">$ </span>cp Config/Local.xcconfig.example Config/Local.xcconfig
+<span class="c" data-i18n="b.c1"># set your Team ID in Config/Local.xcconfig</span>
+<span class="p">$ </span>./build.sh
+<span class="p">$ </span>open "build/Battery Rings.app"</pre>
+        </div>
+        <div class="notes">
+          <h3 data-i18n="b.n.t">Good to know</h3>
+          <ul>
+            <li data-i18n="b.n1">To add a widget, right-click the desktop, choose Edit Widgets and search for "Battery Rings".</li>
+            <li data-i18n="b.n2">Widgets update while the app is running. It opens at login; you can turn that off in the panel.</li>
+            <li data-i18n="b.n3">It relies on private Apple frameworks, so a macOS update can break it and it can't ship on the Mac App Store.</li>
+            <li data-i18n="b.n4">Apple Watch isn't supported, nor are accessories that report their battery neither to macOS nor over Bluetooth LE.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="open">
+      <h2 data-i18n="o.title">Open source, start to finish.</h2>
+      <p data-i18n="o.sub">Battery Rings is free under the MIT license. Read how it works, report a bug or send a pull request.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/Cristopheer96/battery-rings" data-i18n="o.repo">Go to the repository</a>
+        <a class="btn ghost" href="https://github.com/Cristopheer96/battery-rings/issues" data-i18n="o.issue">Report an issue</a>
+      </div>
+    </div>
+    <footer class="foot">
+      <span data-i18n="foot.left">Battery Rings · MIT license</span>
+      <span data-i18n="foot.right">Not affiliated with Apple. iPhone, iPad, AirPods, Mac and macOS are trademarks of Apple Inc.</span>
+    </footer>
+  </div>
+</main>
+
+<script>
+// Iconos propios, trazados en una caja de 24 × 24
+const ICONS = {
+  phone: '<rect x="7" y="2.6" width="10" height="18.8" rx="2.6"/><path d="M10.6 5.3h2.8"/>',
+  buds: '<path d="M10.3 7.8a3.3 3.3 0 1 0-3.3 3.3h.9V18a1.2 1.2 0 0 0 2.4 0z"/><path d="M13.7 7.8a3.3 3.3 0 1 1 3.3 3.3h-.9V18a1.2 1.2 0 0 1-2.4 0z"/>',
+  headphones: '<path d="M5.1 13.4V12a6.9 6.9 0 0 1 13.8 0v1.4"/><rect x="3.2" y="13" width="4.1" height="7.2" rx="2"/><rect x="16.7" y="13" width="4.1" height="7.2" rx="2"/>',
+  laptop: '<rect x="4.6" y="5" width="14.8" height="10.4" rx="1.7"/><path d="M2.6 18.6h18.8"/>',
+  mouse: '<rect x="7.2" y="2.8" width="9.6" height="18.4" rx="4.8"/><path d="M12 6.4v3.4"/>',
+  keyboard: '<rect x="2.6" y="6.6" width="18.8" height="10.8" rx="2.3"/><path d="M6.2 10.3h.01M9.1 10.3h.01M12 10.3h.01M14.9 10.3h.01M17.8 10.3h.01M8 13.9h8"/>'
+};
+const BOLT = 'M13.6 2 5.5 13.2h5L9.2 22l8.3-11.6h-5z';
+
+// Mismo dibujo que el widget: aro, avance y hueco arriba con el rayo si está cargando
+function drawRing(el) {
+  const pct = el.dataset.pct === undefined ? null : +el.dataset.pct;
+  const charging = el.hasAttribute('data-charging');
+  const r = 43, c = 2 * Math.PI * r, gap = charging ? 0.085 : 0, span = c * (1 - 2 * gap);
+  const low = pct !== null && pct <= 20 ? ' low' : '';
+  let svg = `<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(${-90 + gap * 360} 50 50)" fill="none" stroke-width="11.5" stroke-linecap="round">` +
+    `<circle class="track" cx="50" cy="50" r="${r}" stroke-dasharray="${span} ${c}"/>`;
+  if (pct !== null) svg += `<circle class="fill${low}" cx="50" cy="50" r="${r}" stroke-dasharray="0 ${c}" data-on="${span * pct / 100} ${c}"/>`;
+  svg += '</g>';
+  if (charging) svg += `<path class="bolt" style="${low ? 'fill:var(--red)' : ''}" transform="translate(37.4 -6.2) scale(1.1)" d="${BOLT}"/>`;
+  if (pct !== null) svg += `<g class="glyph" transform="translate(31.4 31.4) scale(1.55)">${ICONS[el.dataset.icon]}</g>`;
+  el.innerHTML = svg + '</svg>';
+}
+document.querySelectorAll('.ring').forEach(drawRing);
+document.querySelectorAll('[data-icon]:not(.ring)').forEach(el => { el.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[el.dataset.icon]}</svg>`; });
+
+// Los anillos se llenan al entrar en pantalla
+const fill = el => el.querySelectorAll('.fill').forEach(f => f.setAttribute('stroke-dasharray', f.dataset.on));
+if ('IntersectionObserver' in window) {
+  const seen = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { fill(e.target); seen.unobserve(e.target); } }), { threshold: 0.4 });
+  document.querySelectorAll('.ring').forEach(el => seen.observe(el));
+} else {
+  document.querySelectorAll('.ring').forEach(fill);
+}
+
+// Umbral del aviso de muestra
+const level = document.getElementById('level');
+document.querySelectorAll('.chips button').forEach(button => button.addEventListener('click', () => {
+  document.querySelectorAll('.chips button').forEach(b => b.setAttribute('aria-pressed', b === button));
+  level.textContent = parseInt(button.textContent, 10);
+}));
+
+// Copiar los comandos sin el símbolo del prompt ni el comentario
+document.getElementById('copy').addEventListener('click', event => {
+  const lines = document.getElementById('cmd').textContent.split('\n').filter(l => l.startsWith('$ ')).map(l => l.slice(2));
+  navigator.clipboard.writeText(lines.join('\n')).then(() => {
+    const button = event.target, label = button.textContent;
+    button.textContent = '✓';
+    setTimeout(() => { button.textContent = label; }, 1400);
+  });
+});
+
+// Español: el inglés es el propio HTML
+const ES = {
+  'nav.new': 'Novedades', 'badge.new': 'Nuevo',
+  'new.pill': 'Teclados y ratones Logitech, todas tus baterías en un widget y avisos de batería baja',
+  'new.eyebrow': 'Novedades', 'new.title': 'Lo nuevo en Battery Rings.',
+  'n1.t': 'Logitech y accesorios Bluetooth LE', 'n1.d': 'Los teclados y ratones MX ya muestran su batería, junto a tus dispositivos Apple.',
+  'n2.t': 'Todas tus baterías en un widget', 'n2.d': 'Los anillos se achican para que quepan: hasta ocho en el widget mediano y nueve en el pequeño.',
+  'n3.t': 'Widget de lista', 'n3.d': 'Un widget grande con nombres, niveles y cada AirPod con su estuche.',
+  'n4.t': 'Tú eliges cuáles y en qué orden', 'n4.d': 'El widget «Dispositivos elegidos» muestra solo los que selecciones.',
+  'n5.t': 'Avisos de batería baja', 'n5.d': 'Una notificación antes de que un dispositivo se apague, al nivel que elijas.',
+  'n6.t': 'Se abre al iniciar sesión', 'n6.d': 'Los widgets se mantienen al día sin que abras la app.',
+  'nav.features': 'Funciones', 'nav.sources': 'Cómo funciona', 'nav.build': 'Compilar',
+  'hero.title': 'Todas tus baterías, <em>de un vistazo.</em>',
+  'hero.lead': 'Battery Rings pone la batería de tu iPhone, iPad, AirPods, teclado, ratón y Mac en tu escritorio y en la barra de menú. Gratis y de código abierto, para macOS.',
+  'cta.github': 'Ver en GitHub', 'cta.build': 'Compilar desde el código',
+  'pill.os': 'macOS 14 o posterior', 'pill.license': 'Licencia MIT', 'pill.private': 'Sin cuenta ni rastreo',
+  'desk.label': 'Widgets y panel de Battery Rings en el escritorio de un Mac',
+  'p.l': 'I', 'p.r': 'D', 'p.case': 'Estuche', 'p.plugged': 'Conectado a corriente', 'p.updated': 'Actualizado 9:41', 'p.quit': 'Salir',
+  'f.eyebrow': 'Qué hace', 'f.title': 'App pequeña. Todo lo que cargas.',
+  'f1.t': 'Widgets de escritorio', 'f1.d': 'Cuatro diseños para tu escritorio o el Centro de notificaciones: anillos, un dispositivo o una lista completa.',
+  'f2.t': 'Panel en la barra de menú', 'f2.d': 'Todos tus dispositivos a un clic, con izquierdo, derecho y estuche de tus AirPods.',
+  'f3.t': 'Avisos de batería baja', 'f3.d': 'Una notificación cuando un dispositivo baja al nivel que elijas, del 5 % al 25 %.',
+  'f4.t': 'iPhone y iPad por Wi‑Fi', 'f4.d': 'Sin cable, una vez que tu dispositivo confía en tu Mac.',
+  'f5.t': 'También teclados y ratones', 'f5.d': 'Accesorios Magic, además de Logitech MX y otros teclados y ratones Bluetooth LE.',
+  'f6.t': 'Inglés y español', 'f6.d': 'La app y sus widgets siguen el idioma del sistema.',
+  'f7.t': 'Privada por diseño', 'f7.d': 'Sin cuenta, sin analíticas y sin servidores. Las lecturas no salen de tu Mac.',
+  'f8.t': 'Código abierto', 'f8.d': 'Licencia MIT. Lee el código, cámbialo y hazlo tuyo.',
+  'w.eyebrow': 'Widgets', 'w.title': 'Elige el diseño que va con tu escritorio.',
+  'w.sub': 'Los anillos se achican para que quepan todos, se ponen rojos con 20 % o menos y muestran un rayo al cargar. Un segundo widget muestra solo los dispositivos que elijas, en tu orden.',
+  'w.c1': 'Mediano: hasta ocho anillos', 'w.c2': 'Pequeño: un dispositivo', 'w.c3': 'Pequeño: hasta nueve anillos',
+  'w.c4': 'Grande: una lista de hasta ocho dispositivos', 'w.detail': 'I 55% · D 60% · Estuche 90%',
+  'a.eyebrow': 'Avisos', 'a.title': 'Te avisa antes de que se apague.',
+  'a.sub': 'Battery Rings te notifica una vez cuando un dispositivo llega a tu umbral y no molesta mientras carga. Tu Mac queda fuera: macOS ya te avisa de él.',
+  'a.n.title': 'Batería baja', 'a.n.body': 'AirPods Max está al', 'a.n.now': 'ahora', 'a.group': 'Nivel del aviso',
+  'a.hint': 'Elige el nivel, o apaga los avisos, desde la campana del panel.',
+  's.eyebrow': 'Cómo funciona', 's.title': 'De dónde salen las lecturas.',
+  's.sub': 'Sin app auxiliar en tu teléfono. Battery Rings le pregunta a macOS y escucha lo que tus dispositivos ya transmiten.',
+  's.h1': 'Dispositivo', 's.h2': 'Fuente', 's.h3': 'A tener en cuenta',
+  's.r1.s': 'Fuentes de energía de IOKit', 's.r1.n': 'API pública.',
+  's.r2.n': 'Por USB o Wi‑Fi. El dispositivo debe confiar en este Mac y tener activado «Mostrar este iPhone al estar conectado a Wi‑Fi» en el Finder.',
+  's.r3.d': 'AirPods, conectados', 's.r3.n': 'Niveles exactos. El estado de carga sale de sus anuncios Bluetooth LE.',
+  's.r4.d': 'AirPods, cerca', 's.r4.s': 'Anuncios Bluetooth LE', 's.r4.n': 'En pasos de 10 %, con el estuche abierto o en uso. Solo modelos enlazados con este Mac.',
+  's.r5.n': 'Mientras están conectados.',
+  's.r6.d': 'Otros teclados y ratones Bluetooth LE', 's.r6.s': 'Servicio GATT de batería', 's.r6.n': 'Logitech MX, por ejemplo. Mientras están conectados a este Mac.',
+  'b.eyebrow': 'Compilar', 'b.title': 'Del código a tu barra de menú.',
+  'b.sub': 'Todavía no hay binarios compilados. Necesitas Xcode 16 o posterior y un equipo de Apple Developer para firmar.',
+  'b.copy': 'Copiar', 'b.c1': '# pon tu Team ID en Config/Local.xcconfig',
+  'b.n.t': 'A tener en cuenta',
+  'b.n1': 'Para agregar un widget, haz clic derecho en el escritorio, elige Editar widgets y busca «Battery Rings».',
+  'b.n2': 'Los widgets se actualizan mientras la app está abierta. Se abre al iniciar sesión; puedes apagarlo en el panel.',
+  'b.n3': 'Depende de frameworks privados de Apple: una actualización de macOS puede romperla y no puede publicarse en la Mac App Store.',
+  'b.n4': 'No hay soporte para Apple Watch ni para accesorios que no informan su batería ni a macOS ni por Bluetooth LE.',
+  'o.title': 'Código abierto, de principio a fin.',
+  'o.sub': 'Battery Rings es gratis bajo licencia MIT. Mira cómo funciona, reporta un error o envía un pull request.',
+  'o.repo': 'Ir al repositorio', 'o.issue': 'Reportar un problema',
+  'foot.left': 'Battery Rings · Licencia MIT',
+  'foot.right': 'Sin afiliación con Apple. iPhone, iPad, AirPods, Mac y macOS son marcas de Apple Inc.'
+};
+const texts = [...document.querySelectorAll('[data-i18n]')];
+const labels = [...document.querySelectorAll('[data-i18n-label]')];
+const EN = {};
+texts.forEach(el => { EN[el.dataset.i18n] = el.innerHTML; });
+labels.forEach(el => { EN[el.dataset.i18nLabel] = el.getAttribute('aria-label'); });
+
+const toggle = document.getElementById('lang');
+function setLanguage(lang) {
+  const dict = lang === 'es' ? ES : EN;
+  document.documentElement.lang = lang;
+  texts.forEach(el => { el.innerHTML = dict[el.dataset.i18n] ?? EN[el.dataset.i18n]; });
+  labels.forEach(el => el.setAttribute('aria-label', dict[el.dataset.i18nLabel] ?? EN[el.dataset.i18nLabel]));
+  document.title = lang === 'es' ? 'Battery Rings — todas tus baterías, de un vistazo' : 'Battery Rings — every battery, at a glance';
+  toggle.textContent = lang === 'es' ? 'EN' : 'ES';
+  toggle.setAttribute('aria-label', lang === 'es' ? 'Switch to English' : 'Cambiar a español');
+  try { localStorage.setItem('lang', lang); } catch (e) {}
+}
+let saved = null;
+try { saved = localStorage.getItem('lang'); } catch (e) {}
+const wanted = new URLSearchParams(location.search).get('lang') || saved || ((navigator.language || 'en').toLowerCase().startsWith('es') ? 'es' : 'en');
+setLanguage(wanted === 'es' ? 'es' : 'en');
+toggle.addEventListener('click', () => setLanguage(document.documentElement.lang === 'es' ? 'en' : 'es'));
+</script>
+</body>
+</html>
