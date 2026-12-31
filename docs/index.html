@@ -175,6 +175,10 @@
   .whatsnew .card.wide { grid-column: 1 / -1; }
   .card { position: relative; }
   .card .tag.corner { position: absolute; top: 22px; right: 22px; }
+  /* Pasos numerados de descarga y uso */
+  .cards.three { grid-template-columns: repeat(3, 1fr); }
+  .card .num { font: 700 19px var(--font); color: #0c2a15; }
+  .card .btn { margin-top: 14px; }
 
   .layouts { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: start; gap: 40px; margin-top: 44px; padding: 44px 24px; border-radius: 26px; background: var(--wall); border: 1px solid var(--line); }
   .lay-col { display: grid; gap: 26px; justify-items: center; }
@@ -202,6 +206,11 @@
   td:first-child { font-weight: 600; white-space: nowrap; }
   td:last-child { color: var(--muted); }
   code { font: 13.5px var(--mono); background: var(--surface-2); border-radius: 6px; padding: 2px 6px; }
+  /* Comparación: la columna de Battery Rings va con el color del texto */
+  .compare td:first-child { white-space: normal; width: 30%; }
+  .compare td:nth-child(2) { color: var(--muted); }
+  .compare td:last-child { color: var(--text); }
+  .compare .col { display: none; }
 
   .build { display: grid; grid-template-columns: 1.15fr .85fr; gap: 22px; margin-top: 36px; align-items: start; }
   .term { background: #0e1311; color: #e6f0e9; border-radius: 22px; padding: 20px 22px 22px; position: relative; border: 1px solid rgba(255, 255, 255, .08); }
@@ -222,7 +231,7 @@
   .foot { padding: 34px 0 46px; font-size: 13.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px 22px; justify-content: space-between; }
 
   @media (max-width: 980px) {
-    .cards, .whatsnew .cards { grid-template-columns: repeat(2, 1fr); }
+    .cards, .cards.three, .whatsnew .cards { grid-template-columns: repeat(2, 1fr); }
     .desk-body { grid-template-columns: 1fr; justify-items: center; }
     .desk .stack, .desk .panel { zoom: 1; }
     .panel { width: min(330px, 100%); }
@@ -233,7 +242,7 @@
     .nav nav { display: none; }
     .lang { margin-left: auto; }
     .hero { padding-top: 48px; }
-    .cards, .whatsnew .cards { grid-template-columns: 1fr; }
+    .cards, .cards.three, .whatsnew .cards { grid-template-columns: 1fr; }
     .whatsnew { padding: 28px 18px; }
     .newpill { border-radius: 18px; font-size: 13.5px; }
     .w-grid.six { gap: 14px 6px; padding: 0 9px; }
@@ -263,6 +272,9 @@
     td, tr + tr td { padding: 0; border: 0; }
     td:first-child { white-space: normal; }
     td:nth-child(2) { margin: 3px 0 5px; }
+    /* Sin encabezado, cada celda de la comparación dice de quién habla */
+    .compare td:first-child { width: auto; }
+    .compare .col { display: block; margin-top: 7px; font-size: 11.5px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
@@ -278,8 +290,8 @@
     <nav>
       <a href="#new" data-i18n="nav.new">What's new</a>
       <a href="#features" data-i18n="nav.features">Features</a>
-      <a href="#sources" data-i18n="nav.sources">How it works</a>
-      <a href="#build" data-i18n="nav.build">Build</a>
+      <a href="#build" data-i18n="nav.build">Download</a>
+      <a href="#use" data-i18n="nav.use">How to use</a>
     </nav>
     <button class="lang" id="lang" type="button" aria-label="Cambiar a español">ES</button>
     <a class="btn ghost small" href="https://github.com/Cristopheer96/battery-rings">GitHub</a>
@@ -289,7 +301,7 @@
 <main id="top">
   <div class="wrap hero">
     <img class="hero-icon" src="icon.png" alt="Battery Rings">
-    <a class="newpill" href="#new"><span class="tag" data-i18n="badge.new">New</span><span data-i18n="new.pill">Logitech keyboards and mice, every battery in one widget, low battery alerts</span></a>
+    <a class="newpill" href="#new"><span class="tag" data-i18n="badge.new">New</span><span data-i18n="new.pill">Translucent widgets, Logitech keyboards and mice, low battery alerts</span></a>
     <h1 data-i18n="hero.title">Every battery, <em>at a glance.</em></h1>
     <p class="lead" data-i18n="hero.lead">Battery Rings puts the battery of your iPhone, iPad, AirPods, keyboard, mouse and Mac on your desktop and in your menu bar. Free and open source, for macOS.</p>
     <div class="cta">
@@ -297,7 +309,7 @@
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
         <span data-i18n="cta.github">View on GitHub</span>
       </a>
-      <a class="btn ghost" href="#build" data-i18n="cta.build">Build it from source</a>
+      <a class="btn ghost" href="#build" data-i18n="cta.build">How to download it</a>
     </div>
     <div class="pills">
       <span data-i18n="pill.os">macOS 14 or later</span>
@@ -390,7 +402,7 @@
     <div class="wrap">
       <p class="eyebrow" data-i18n="w.eyebrow">Widgets</p>
       <h2 data-i18n="w.title">Pick the layout that fits your desktop.</h2>
-      <p class="sub" data-i18n="w.sub">Rings shrink so every device fits, turn red at 20% or below and show a bolt while charging. The AirPods case gets its own ring. A second widget shows only the devices you choose, in your order.</p>
+      <p class="sub" data-i18n="w.sub">Rings shrink so every device fits, turn red at 20% or below and show a bolt while charging. The AirPods case gets its own ring. A second widget shows only the devices you choose, in your order. The background is translucent, so your wallpaper shows through.</p>
       <div class="layouts">
         <div class="lay-col">
           <figure>
@@ -458,6 +470,30 @@
     </div>
   </section>
 
+  <section id="compare">
+    <div class="wrap">
+      <p class="eyebrow" data-i18n="c.eyebrow">Compared</p>
+      <h2 data-i18n="c.title">Next to Apple's Batteries widget.</h2>
+      <p class="sub" data-i18n="c.sub">macOS already comes with a Batteries widget. This is what Battery Rings adds, and where the built-in one still wins.</p>
+      <div class="table compare">
+        <table>
+          <thead><tr><th data-i18n="c.h1">Feature</th><th data-i18n="c.h2">Apple's widget</th><th>Battery Rings</th></tr></thead>
+          <tbody>
+            <tr><td data-i18n="c.r1">iPhone and iPad</td><td><small class="col" data-i18n="c.h2">Apple's widget</small><span data-i18n="c.r1.a">Not shown</span></td><td><small class="col">Battery Rings</small><span data-i18n="c.r1.b">Yes, over Wi‑Fi or USB</span></td></tr>
+            <tr><td data-i18n="c.r2">Rings in one widget</td><td><small class="col" data-i18n="c.h2">Apple's widget</small>4</td><td><small class="col">Battery Rings</small><span data-i18n="c.r2.b">Up to 8 or 9</span></td></tr>
+            <tr><td data-i18n="c.r3">Choose devices and their order</td><td><small class="col" data-i18n="c.h2">Apple's widget</small><span data-i18n="c.no">No</span></td><td><small class="col">Battery Rings</small><span data-i18n="c.yes">Yes</span></td></tr>
+            <tr><td data-i18n="c.r4">Low battery alerts at your level</td><td><small class="col" data-i18n="c.h2">Apple's widget</small><span data-i18n="c.no">No</span></td><td><small class="col">Battery Rings</small><span data-i18n="c.r4.b">Yes, from 5% to 25%</span></td></tr>
+            <tr><td data-i18n="c.r5">Menu bar panel</td><td><small class="col" data-i18n="c.h2">Apple's widget</small><span data-i18n="c.no">No</span></td><td><small class="col">Battery Rings</small><span data-i18n="c.yes">Yes</span></td></tr>
+            <tr><td data-i18n="c.r6">Translucent background</td><td><small class="col" data-i18n="c.h2">Apple's widget</small><span data-i18n="c.yes">Yes</span></td><td><small class="col">Battery Rings</small><span data-i18n="c.yes">Yes</span></td></tr>
+            <tr><td data-i18n="c.r7">Mac accessories</td><td><small class="col" data-i18n="c.h2">Apple's widget</small><span data-i18n="c.r7.a">Any accessory macOS knows</span></td><td><small class="col">Battery Rings</small><span data-i18n="c.r7.b">AirPods, AirPods Max and Logitech MX tested. Magic accessories, less tested</span></td></tr>
+            <tr><td data-i18n="c.r8">Works on its own</td><td><small class="col" data-i18n="c.h2">Apple's widget</small><span data-i18n="c.r8.a">Always</span></td><td><small class="col">Battery Rings</small><span data-i18n="c.r8.b">Needs the app running. It opens at login and refreshes every 60 seconds</span></td></tr>
+            <tr><td data-i18n="c.r9">Setup</td><td><small class="col" data-i18n="c.h2">Apple's widget</small><span data-i18n="c.r9.a">Comes with macOS</span></td><td><small class="col">Battery Rings</small><span data-i18n="c.r9.b">You build it with Xcode</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
   <section id="sources">
     <div class="wrap">
       <p class="eyebrow" data-i18n="s.eyebrow">How it works</p>
@@ -481,9 +517,15 @@
 
   <section id="build">
     <div class="wrap">
-      <p class="eyebrow" data-i18n="b.eyebrow">Build</p>
-      <h2 data-i18n="b.title">From source to your menu bar.</h2>
-      <p class="sub" data-i18n="b.sub">There are no prebuilt binaries yet. You need Xcode 16 or later and an Apple Developer team to sign with.</p>
+      <p class="eyebrow" data-i18n="b.eyebrow">Download</p>
+      <h2 data-i18n="b.title">Download it and build it.</h2>
+      <p class="sub" data-i18n="b.sub">There is no ready-made app to download yet. You download the code and build it on your Mac with Xcode.</p>
+      <div class="cards">
+        <div class="card"><div class="ico num">1</div><h3 data-i18n="g1.t">Get Xcode</h3><p data-i18n="g1.d">Install Xcode 16 or later from the Mac App Store and open it once so it finishes setting up. You need macOS 14 or later.</p></div>
+        <div class="card"><div class="ico num">2</div><h3 data-i18n="g2.t">Download the code</h3><p data-i18n="g2.d">Clone the repository with the commands below, or download the ZIP and unzip it.</p><a class="btn ghost small" href="https://github.com/Cristopheer96/battery-rings/archive/refs/heads/main.zip" data-i18n="g2.zip">Download ZIP</a></div>
+        <div class="card"><div class="ico num">3</div><h3 data-i18n="g3.t">Set your team</h3><p data-i18n="g3.d">Copy <code>Local.xcconfig.example</code> to <code>Local.xcconfig</code> in the Config folder and write your Team ID in it. Xcode shows it under Settings › Accounts. You need an Apple Developer team to sign with.</p></div>
+        <div class="card"><div class="ico num">4</div><h3 data-i18n="g4.t">Build and open</h3><p data-i18n="g4.d">Run <code>./build.sh</code> in Terminal and open the app it leaves in the build folder. A battery icon appears in your menu bar.</p></div>
+      </div>
       <div class="build">
         <div class="term">
           <button class="copy" id="copy" type="button" data-i18n="b.copy">Copy</button>
@@ -497,12 +539,28 @@
         <div class="notes">
           <h3 data-i18n="b.n.t">Good to know</h3>
           <ul>
-            <li data-i18n="b.n1">To add a widget, right-click the desktop, choose Edit Widgets and search for "Battery Rings".</li>
-            <li data-i18n="b.n2">Widgets update while the app is running. It opens at login; you can turn that off in the panel.</li>
+            <li data-i18n="b.n5">Tested on macOS 27 with an iPhone over Wi‑Fi, AirPods, AirPods Max and a Logitech MX keyboard and mouse. The other paths have seen less testing.</li>
             <li data-i18n="b.n3">It relies on private Apple frameworks, so a macOS update can break it and it can't ship on the Mac App Store.</li>
             <li data-i18n="b.n4">Apple Watch isn't supported, nor are accessories that report their battery neither to macOS nor over Bluetooth LE.</li>
+            <li data-i18n="b.n6">To update, run <code>git pull</code> and <code>./build.sh</code> again.</li>
           </ul>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="use">
+    <div class="wrap">
+      <p class="eyebrow" data-i18n="u.eyebrow">How to use it</p>
+      <h2 data-i18n="u.title">Set it up once. Then just glance.</h2>
+      <p class="sub" data-i18n="u.sub">Battery Rings lives in the menu bar, with no Dock icon. Click its icon to open the panel with every device.</p>
+      <div class="cards three">
+        <div class="card"><div class="ico num">1</div><h3 data-i18n="u1.t">Allow Bluetooth</h3><p data-i18n="u1.d">The first time, macOS asks for Bluetooth access. Allow it: that is how AirPods, keyboards and mice are read.</p></div>
+        <div class="card"><div class="ico num">2</div><h3 data-i18n="u2.t">Connect your iPhone or iPad</h3><p data-i18n="u2.d">Plug it in once and tap Trust on the device. To go wireless, select it in Finder and turn on "Show this iPhone when on Wi‑Fi".</p></div>
+        <div class="card"><div class="ico num">3</div><h3 data-i18n="u3.t">Add the widgets</h3><p data-i18n="u3.d">Right-click the desktop, choose Edit Widgets and search for "Battery Rings". There are three: Devices, Chosen devices and One device.</p></div>
+        <div class="card"><div class="ico num">4</div><h3 data-i18n="u4.t">Choose what they show</h3><p data-i18n="u4.d">Devices shows everything. Right-click Chosen devices or One device and edit the widget to pick the devices and their order.</p></div>
+        <div class="card"><div class="ico num">5</div><h3 data-i18n="u5.t">Turn on alerts</h3><p data-i18n="u5.d">Click the bell in the panel, turn on Low battery alerts and choose a level from 5% to 25%. macOS asks to allow notifications.</p></div>
+        <div class="card"><div class="ico num">6</div><h3 data-i18n="u6.t">Leave it running</h3><p data-i18n="u6.d">Widgets refresh every 60 seconds while the app is open. It opens at login: turn that off with Open at login, or close the app with Quit, both in the panel.</p></div>
       </div>
     </div>
   </section>
@@ -582,7 +640,7 @@ document.getElementById('copy').addEventListener('click', event => {
 // Español: el inglés es el propio HTML
 const ES = {
   'nav.new': 'Novedades', 'badge.new': 'Nuevo',
-  'new.pill': 'Teclados y ratones Logitech, todas tus baterías en un widget y avisos de batería baja',
+  'new.pill': 'Widgets translúcidos, teclados y ratones Logitech y avisos de batería baja',
   'new.eyebrow': 'Novedades', 'new.title': 'Lo nuevo en Battery Rings.',
   'n7.t': 'Widgets translúcidos', 'n7.d': 'Dejan ver tu fondo de pantalla, como el widget Baterías de Apple.',
   'n1.t': 'Logitech y accesorios Bluetooth LE', 'n1.d': 'Los teclados y ratones MX ya muestran su batería, junto a tus dispositivos Apple.',
@@ -591,10 +649,10 @@ const ES = {
   'n4.t': 'Tú eliges cuáles y en qué orden', 'n4.d': 'El widget «Dispositivos elegidos» muestra solo los que selecciones.',
   'n5.t': 'Avisos de batería baja', 'n5.d': 'Una notificación antes de que un dispositivo se apague, al nivel que elijas.',
   'n6.t': 'Se abre al iniciar sesión', 'n6.d': 'Los widgets se mantienen al día sin que abras la app.',
-  'nav.features': 'Funciones', 'nav.sources': 'Cómo funciona', 'nav.build': 'Compilar',
+  'nav.features': 'Funciones', 'nav.build': 'Descargar', 'nav.use': 'Cómo usarla',
   'hero.title': 'Todas tus baterías, <em>de un vistazo.</em>',
   'hero.lead': 'Battery Rings pone la batería de tu iPhone, iPad, AirPods, teclado, ratón y Mac en tu escritorio y en la barra de menú. Gratis y de código abierto, para macOS.',
-  'cta.github': 'Ver en GitHub', 'cta.build': 'Compilar desde el código',
+  'cta.github': 'Ver en GitHub', 'cta.build': 'Cómo descargarla',
   'pill.os': 'macOS 14 o posterior', 'pill.license': 'Licencia MIT', 'pill.private': 'Sin cuenta ni rastreo',
   'desk.label': 'Widgets y panel de Battery Rings en el escritorio de un Mac',
   'p.l': 'I', 'p.r': 'D', 'p.case': 'Estuche', 'p.plugged': 'Conectado a corriente', 'p.updated': 'Actualizado 9:41', 'p.quit': 'Salir',
@@ -608,13 +666,24 @@ const ES = {
   'f7.t': 'Privada por diseño', 'f7.d': 'Sin cuenta, sin analíticas y sin servidores. Las lecturas no salen de tu Mac.',
   'f8.t': 'Código abierto', 'f8.d': 'Licencia MIT. Lee el código, cámbialo y hazlo tuyo.',
   'w.eyebrow': 'Widgets', 'w.title': 'Elige el diseño que va con tu escritorio.',
-  'w.sub': 'Los anillos se achican para que quepan todos, se ponen rojos con 20 % o menos y muestran un rayo al cargar. El estuche de los AirPods tiene su propio anillo. Un segundo widget muestra solo los dispositivos que elijas, en tu orden.',
+  'w.sub': 'Los anillos se achican para que quepan todos, se ponen rojos con 20 % o menos y muestran un rayo al cargar. El estuche de los AirPods tiene su propio anillo. Un segundo widget muestra solo los dispositivos que elijas, en tu orden. El fondo es translúcido y deja ver tu fondo de pantalla.',
   'w.c1': 'Mediano: hasta ocho anillos', 'w.c2': 'Pequeño: un dispositivo', 'w.c3': 'Pequeño: hasta nueve anillos',
   'w.c4': 'Grande: una lista de hasta ocho dispositivos', 'w.detail': 'I 55% · D 60%', 'w.case': 'Estuche de AirPods Pro',
   'a.eyebrow': 'Avisos', 'a.title': 'Te avisa antes de que se apague.',
   'a.sub': 'Battery Rings te notifica una vez cuando un dispositivo llega a tu umbral y no molesta mientras carga. Tu Mac queda fuera: macOS ya te avisa de él.',
   'a.n.title': 'Batería baja', 'a.n.body': 'AirPods Max está al', 'a.n.now': 'ahora', 'a.group': 'Nivel del aviso',
   'a.hint': 'Elige el nivel, o apaga los avisos, desde la campana del panel.',
+  'c.eyebrow': 'Comparación', 'c.title': 'Frente al widget Baterías de Apple.',
+  'c.sub': 'macOS ya trae un widget de Baterías. Esto es lo que Battery Rings le suma, y en qué sigue ganando el de Apple.',
+  'c.h1': 'Característica', 'c.h2': 'Widget de Apple', 'c.no': 'No', 'c.yes': 'Sí',
+  'c.r1': 'iPhone y iPad', 'c.r1.a': 'No los muestra', 'c.r1.b': 'Sí, por Wi‑Fi o USB',
+  'c.r2': 'Anillos en un widget', 'c.r2.b': 'Hasta 8 o 9',
+  'c.r3': 'Elegir dispositivos y su orden',
+  'c.r4': 'Avisos de batería baja a tu nivel', 'c.r4.b': 'Sí, del 5&nbsp;% al 25&nbsp;%',
+  'c.r5': 'Panel en la barra de menú', 'c.r6': 'Fondo translúcido',
+  'c.r7': 'Accesorios del Mac', 'c.r7.a': 'Cualquiera que macOS conozca', 'c.r7.b': 'AirPods, AirPods Max y Logitech MX probados. Accesorios Magic, menos probados',
+  'c.r8': 'Funciona solo', 'c.r8.a': 'Siempre', 'c.r8.b': 'Necesita la app abierta. Se abre al iniciar sesión y se actualiza cada 60 segundos',
+  'c.r9': 'Instalación', 'c.r9.a': 'Viene con macOS', 'c.r9.b': 'Se compila con Xcode',
   's.eyebrow': 'Cómo funciona', 's.title': 'De dónde salen las lecturas.',
   's.sub': 'Sin app auxiliar en tu teléfono. Battery Rings le pregunta a macOS y escucha lo que tus dispositivos ya transmiten.',
   's.h1': 'Dispositivo', 's.h2': 'Fuente', 's.h3': 'A tener en cuenta',
@@ -624,12 +693,24 @@ const ES = {
   's.r4.d': 'AirPods, cerca', 's.r4.s': 'Anuncios Bluetooth LE', 's.r4.n': 'En pasos de 10 %, con el estuche abierto o en uso. Solo modelos enlazados con este Mac.',
   's.r5.n': 'Mientras están conectados.',
   's.r6.d': 'Otros teclados y ratones Bluetooth LE', 's.r6.s': 'Servicio GATT de batería', 's.r6.n': 'Logitech MX, por ejemplo. Mientras están conectados a este Mac.',
-  'b.eyebrow': 'Compilar', 'b.title': 'Del código a tu barra de menú.',
-  'b.sub': 'Todavía no hay binarios compilados. Necesitas Xcode 16 o posterior y un equipo de Apple Developer para firmar.',
+  'b.eyebrow': 'Descargar', 'b.title': 'Descárgala y compílala.',
+  'b.sub': 'Todavía no hay una app lista para descargar. Descargas el código y la compilas en tu Mac con Xcode.',
+  'g1.t': 'Instala Xcode', 'g1.d': 'Instala Xcode 16 o posterior desde la Mac App Store y ábrelo una vez para que termine de configurarse. Necesitas macOS 14 o posterior.',
+  'g2.t': 'Descarga el código', 'g2.d': 'Clona el repositorio con los comandos de abajo, o descarga el ZIP y descomprímelo.', 'g2.zip': 'Descargar ZIP',
+  'g3.t': 'Pon tu equipo', 'g3.d': 'Copia <code>Local.xcconfig.example</code> como <code>Local.xcconfig</code> en la carpeta Config y escribe ahí tu Team ID. Xcode lo muestra en Settings › Accounts. Necesitas un equipo de Apple Developer para firmar.',
+  'g4.t': 'Compila y abre', 'g4.d': 'Ejecuta <code>./build.sh</code> en Terminal y abre la app que deja en la carpeta build. Aparece un icono de batería en tu barra de menú.',
   'b.copy': 'Copiar', 'b.c1': '# pon tu Team ID en Config/Local.xcconfig',
   'b.n.t': 'A tener en cuenta',
-  'b.n1': 'Para agregar un widget, haz clic derecho en el escritorio, elige Editar widgets y busca «Battery Rings».',
-  'b.n2': 'Los widgets se actualizan mientras la app está abierta. Se abre al iniciar sesión; puedes apagarlo en el panel.',
+  'b.n5': 'Probada en macOS 27 con un iPhone por Wi‑Fi, AirPods, AirPods Max y un teclado y un ratón Logitech MX. Los demás caminos tienen menos pruebas.',
+  'b.n6': 'Para actualizar, ejecuta <code>git pull</code> y <code>./build.sh</code> otra vez.',
+  'u.eyebrow': 'Cómo usarla', 'u.title': 'La preparas una vez. Después, solo miras.',
+  'u.sub': 'Battery Rings vive en la barra de menú, sin icono en el Dock. Haz clic en su icono para abrir el panel con todos tus dispositivos.',
+  'u1.t': 'Permite el Bluetooth', 'u1.d': 'La primera vez, macOS pide acceso a Bluetooth. Permítelo: así se leen los AirPods, teclados y ratones.',
+  'u2.t': 'Conecta tu iPhone o iPad', 'u2.d': 'Conéctalo una vez por cable y toca Confiar en el dispositivo. Para usarlo sin cable, selecciónalo en el Finder y activa «Mostrar este iPhone al estar conectado a Wi‑Fi».',
+  'u3.t': 'Agrega los widgets', 'u3.d': 'Haz clic derecho en el escritorio, elige Editar widgets y busca «Battery Rings». Hay tres: Dispositivos, Dispositivos elegidos y Un dispositivo.',
+  'u4.t': 'Elige qué muestran', 'u4.d': 'Dispositivos lo muestra todo. Haz clic derecho en Dispositivos elegidos o en Un dispositivo y edita el widget para elegir los dispositivos y su orden.',
+  'u5.t': 'Activa los avisos', 'u5.d': 'Haz clic en la campana del panel, activa Avisos de batería baja y elige un nivel del 5&nbsp;% al 25&nbsp;%. macOS pedirá permiso para las notificaciones.',
+  'u6.t': 'Déjala abierta', 'u6.d': 'Los widgets se actualizan cada 60 segundos mientras la app está abierta. Se abre al iniciar sesión: apágalo con Abrir al iniciar sesión, o cierra la app con Salir, ambos en el panel.',
   'b.n3': 'Depende de frameworks privados de Apple: una actualización de macOS puede romperla y no puede publicarse en la Mac App Store.',
   'b.n4': 'No hay soporte para Apple Watch ni para accesorios que no informan su batería ni a macOS ni por Bluetooth LE.',
   'o.title': 'Código abierto, de principio a fin.',
